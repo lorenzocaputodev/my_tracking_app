@@ -35,7 +35,8 @@ class HistoryPeriod {
     required DateTime today,
     required DateTime trackingStart,
   }) {
-    final from = _day(trackingStart).isAfter(start) ? _day(trackingStart) : start;
+    final trackingDay = dateOnly(trackingStart);
+    final from = trackingDay.isAfter(start) ? trackingDay : start;
     final tomorrow = addDays(today, 1);
     final to = tomorrow.isBefore(end) ? tomorrow : end;
     final days = daysBetween(from, to);
@@ -64,20 +65,18 @@ List<HistoryPeriod> groupHistory(
 }
 
 DateTime periodStart(DateTime timestamp, HistoryGrouping grouping) {
-  final d = _day(timestamp.toLocal());
+  final d = dateOnly(timestamp);
   return switch (grouping) {
     HistoryGrouping.days => d,
-    HistoryGrouping.weeks => DateTime(d.year, d.month, d.day - (d.weekday - 1)),
-    HistoryGrouping.months => DateTime(d.year, d.month),
+    HistoryGrouping.weeks => addDays(d, -(d.weekday - 1)),
+    HistoryGrouping.months => addMonths(d, 0),
   };
 }
 
 DateTime periodEnd(DateTime start, HistoryGrouping grouping) {
   return switch (grouping) {
-    HistoryGrouping.days => DateTime(start.year, start.month, start.day + 1),
-    HistoryGrouping.weeks => DateTime(start.year, start.month, start.day + 7),
-    HistoryGrouping.months => DateTime(start.year, start.month + 1),
+    HistoryGrouping.days => addDays(start, 1),
+    HistoryGrouping.weeks => addDays(start, 7),
+    HistoryGrouping.months => addMonths(start, 1),
   };
 }
-
-DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);

@@ -20,6 +20,11 @@ DateTime addDays(DateTime day, int days) {
   return _localMidnight(target.year, target.month, target.day);
 }
 
+DateTime addMonths(DateTime day, int months) {
+  final target = DateTime.utc(day.year, day.month + months, 1);
+  return _localMidnight(target.year, target.month, 1);
+}
+
 int daysBetween(DateTime from, DateTime to) =>
     DateTime.utc(to.year, to.month, to.day)
         .difference(DateTime.utc(from.year, from.month, from.day))

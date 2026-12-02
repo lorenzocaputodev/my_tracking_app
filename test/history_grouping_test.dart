@@ -26,6 +26,16 @@ void main() {
     expect(periods.first.start, DateTime(2026, 9, 7));
   });
 
+  test("i mesi si separano a cavallo d'anno", () {
+    final months = groupHistory([
+      _at(DateTime(2026, 12, 31, 23)),
+      _at(DateTime(2027, 1, 1, 0, 30)),
+    ], HistoryGrouping.months);
+
+    expect(months.map((m) => m.start), [DateTime(2027), DateTime(2026, 12)]);
+    expect(months.map((m) => m.end), [DateTime(2027, 2), DateTime(2027)]);
+  });
+
   test('i totali sommano costo e minuti delle voci del periodo', () {
     final day = groupHistory([
       _at(DateTime(2026, 9, 25, 8)),

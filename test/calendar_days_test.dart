@@ -57,6 +57,13 @@ void main() {
       expect(addDays(DateTime(2026, 9, 25), 0), DateTime(2026, 9, 25));
     });
 
+    test("addMonths porta al primo del mese anche a cavallo d'anno", () {
+      expect(addMonths(DateTime(2026, 12, 15), 0), DateTime(2026, 12));
+      expect(addMonths(DateTime(2026, 12, 15), 1), DateTime(2027));
+      expect(addMonths(DateTime(2027, 1, 31), -1), DateTime(2026, 12));
+      expect(addMonths(DateTime(2026, 3, 31), 1), DateTime(2026, 4));
+    });
+
     test('dateOnly porta a mezzanotte e riusa il giorno già calcolato', () {
       final evening = dateOnly(DateTime(2026, 10, 25, 23, 59));
       final morning = dateOnly(DateTime(2026, 10, 25, 0, 1));
