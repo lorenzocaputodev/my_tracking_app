@@ -15,6 +15,7 @@ import '../services/product_notification_service.dart';
 import '../utils/app_backup_csv.dart';
 import '../utils/app_clock.dart';
 import '../utils/calendar_days.dart';
+import '../utils/history_grouping.dart';
 import '../utils/widget_bridge.dart';
 
 enum AppThemePreference { dark, light, system }
@@ -103,6 +104,7 @@ class MyTrackingProvider extends ChangeNotifier {
   static const _keyReductionPlanLegacy = 'reduction_plan';
   static const _keyTheme = 'app_theme_preference';
   static const _keyWidgetTheme = 'widget_theme';
+  static const _keyHistoryGrouping = 'history_grouping';
   static const _keyLanguage = appLanguagePreferenceKey;
   static const _keyCurrency = appCurrencyKey;
   static const _keyLastBackup = 'last_backup_export';
@@ -128,6 +130,7 @@ class MyTrackingProvider extends ChangeNotifier {
   final Map<String, ReductionPlan> _reductionPlans = {};
   AppThemePreference _themePreference = AppThemePreference.dark;
   bool _widgetDark = true;
+  HistoryGrouping _historyGrouping = HistoryGrouping.weeks;
   AppLanguagePreference _languagePreference;
   AppCurrency _currency = AppCurrency.eur;
   DateTime? _lastBackupAt;
@@ -222,6 +225,7 @@ class MyTrackingProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   AppThemePreference get themePreference => _themePreference;
   bool get widgetDark => _widgetDark;
+  HistoryGrouping get historyGrouping => _historyGrouping;
   AppLanguagePreference get languagePreference => _languagePreference;
   AppCurrency get currency => _currency;
   DateTime? get lastBackupAt => _lastBackupAt;
@@ -457,6 +461,14 @@ class MyTrackingProvider extends ChangeNotifier {
         notifyListeners();
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_keyTheme, value.name);
+      });
+
+  Future<void> setHistoryGrouping(HistoryGrouping value) =>
+      _serialized(() async {
+        if (_historyGrouping == value) return;
+        _historyGrouping = value;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_keyHistoryGrouping, value.name);
       });
 
   Future<void> setLanguagePreference(AppLanguagePreference value) =>
@@ -1666,6 +1678,11 @@ class MyTrackingProvider extends ChangeNotifier {
     final themeStr = prefs.getString(_keyTheme);
     if (themeStr != null) _themePreference = _parseTheme(themeStr);
     _widgetDark = prefs.getString(_keyWidgetTheme) != 'light';
+    final grouping = prefs.getString(_keyHistoryGrouping);
+    _historyGrouping = HistoryGrouping.values.firstWhere(
+      (g) => g.name == grouping,
+      orElse: () => HistoryGrouping.weeks,
+    );
     _languagePreference =
         parseLanguagePreference(prefs.getString(_keyLanguage));
     _applyCurrency(parseCurrency(prefs.getString(_keyCurrency)));

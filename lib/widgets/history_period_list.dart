@@ -71,7 +71,7 @@ class HistoryPeriodList extends StatefulWidget {
 }
 
 class _HistoryPeriodListState extends State<HistoryPeriodList> {
-  HistoryGrouping _grouping = HistoryGrouping.weeks;
+  late HistoryGrouping _grouping = widget.provider.historyGrouping;
   HistoryPeriod? _drill;
   String? _drillLabel;
   final Set<DateTime> _openDays = {};
@@ -90,11 +90,14 @@ class _HistoryPeriodListState extends State<HistoryPeriodList> {
     }
   }
 
-  void _setGrouping(HistoryGrouping g) => setState(() {
-        _grouping = g;
-        _drill = null;
-        _drillLabel = null;
-      });
+  void _setGrouping(HistoryGrouping g) {
+    setState(() {
+      _grouping = g;
+      _drill = null;
+      _drillLabel = null;
+    });
+    widget.provider.setHistoryGrouping(g);
+  }
 
   void _drillInto(HistoryPeriod p, HistoryGrouping next, String label) =>
       setState(() {
