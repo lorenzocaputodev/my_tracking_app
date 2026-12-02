@@ -93,10 +93,11 @@ class _EntryTimeSheetState extends State<EntryTimeSheet> {
       case _DayChoice.other:
         final today = _today;
         final earliest = DateTime(today.year - 5, today.month, today.day);
+        final initial = _day.isAfter(today) ? today : _day;
         final picked = await showDatePicker(
           context: context,
-          initialDate: _day.isBefore(earliest) ? earliest : _day,
-          firstDate: _day.isBefore(earliest) ? _day : earliest,
+          initialDate: initial,
+          firstDate: initial.isBefore(earliest) ? initial : earliest,
           lastDate: today,
           helpText: context.l10n.dayLabel,
           confirmText: context.l10n.confirm,

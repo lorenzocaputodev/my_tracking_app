@@ -12,6 +12,7 @@ import 'package:my_tracking_app/screens/history_screen.dart';
 import 'package:my_tracking_app/screens/home_screen.dart';
 import 'package:my_tracking_app/theme/app_theme.dart';
 import 'package:my_tracking_app/utils/app_clock.dart';
+import 'package:my_tracking_app/widgets/entry_time_sheet.dart';
 
 final _now = DateTime(2026, 9, 25, 17);
 
@@ -161,6 +162,39 @@ void main() {
     expect(provider.entries, isEmpty);
 
     await _dispose(tester, provider);
+  });
+
+  testWidgets('una voce con data futura apre comunque il calendario', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('it'),
+        theme: AppTheme.of(Brightness.dark),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showEntryTimeSheet(
+                context,
+                initial: DateTime(2026, 9, 26, 10),
+                editing: true,
+              ),
+              child: const Text('apri'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('apri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Non puoi scegliere un orario futuro.'), findsOneWidget);
+
+    await tester.tap(find.text('26 set'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
   });
 
   // --- Cronologia ---
