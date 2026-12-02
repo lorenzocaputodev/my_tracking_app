@@ -19,16 +19,33 @@ class ProductFormState {
   int? selectedPresetMinutes = 0;
   bool minutesCustomMode = false;
 
+  ({String text, double value})? _loadedPackCost;
+  ({String text, double value})? _loadedDirectCost;
+
   static double? _decimal(String text) =>
       double.tryParse(text.trim().replaceAll(',', '.'));
+
+  static double? _keepIfUntouched(
+    TextEditingController field,
+    ({String text, double value})? loaded,
+  ) {
+    if (loaded != null && field.text.trim() == loaded.text) {
+      return loaded.value;
+    }
+    return _decimal(field.text);
+  }
 
   void load(TrackedProduct product) {
     name.text = product.name;
     packCost.text = formatDecimal(product.totalCost);
+    _loadedPackCost = (text: packCost.text, value: product.totalCost);
     pieces.text = '${product.pieces}';
-    directCost.text = product.directUnitCost == null
-        ? ''
-        : formatDecimal(product.directUnitCost!);
+    final directUnitCost = product.directUnitCost;
+    directCost.text =
+        directUnitCost == null ? '' : formatDecimal(directUnitCost);
+    _loadedDirectCost = directUnitCost == null
+        ? null
+        : (text: directCost.text, value: directUnitCost);
     minutes.text = '${product.minutesLost}';
     dailyGoal = product.dailyLimit;
     tracksInventory = product.tracksInventory;
@@ -78,13 +95,14 @@ class ProductFormState {
 
   PackConfig toConfig() => PackConfig(
         name: name.text.trim(),
-        totalCost: _decimal(packCost.text) ?? 0,
+        totalCost: _keepIfUntouched(packCost, _loadedPackCost) ?? 0,
         pieces: int.tryParse(pieces.text.trim()) ?? 20,
         minutesLost: int.parse(minutes.text.trim()),
         dailyLimit: dailyGoal,
         tracksInventory: tracksInventory,
-        directUnitCost:
-            directCost.text.trim().isEmpty ? null : _decimal(directCost.text),
+        directUnitCost: directCost.text.trim().isEmpty
+            ? null
+            : _keepIfUntouched(directCost, _loadedDirectCost),
       );
 
   TrackedProduct toNewProduct() {
