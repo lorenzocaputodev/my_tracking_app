@@ -41,14 +41,15 @@ Vuoi solo installarla? Scarica l’APK dall’**[ultima versione pubblicata](htt
 - 📊 Home con conteggio giornaliero, scorta, costi e ultimi 7 giorni
 - 📈 Cronologia raggruppata per giorni, settimane e mesi, con grafici e statistiche
 - ↩️ Annulla dopo ogni registrazione e ogni cancellazione
+- 🕒 Ti sei dimenticato di registrare? Tieni premuto HO USATO e scegli giorno e ora; tocca una registrazione nella cronologia per correggerne l’orario
 - 🏆 Obiettivi e badge sbloccabili
-- 📉 Piano di riduzione **indipendente per ogni prodotto**
+- 📉 Piano di riduzione **indipendente per ogni prodotto**, con quanto hai risparmiato dall’inizio del piano
 - ⚙️ Impostazioni con una pagina per ogni prodotto, anche quando non è in uso
 - 🗄️ Archiviazione dei prodotti con storico conservato
 - 📄 Backup ed esportazione in CSV, ripristinabili già dalla prima configurazione
 - ♿ Etichette per TalkBack e layout che regge il testo ingrandito dal sistema
 - 📲 Widget Android per la schermata Home in tre dimensioni: **piccola**, **media** e **grande**, con tema scuro o chiaro
-- 🔔 Promemoria periodici ogni 30 minuti, 1, 2, 4, 8 o 12 ore, proposti già alla prima configurazione
+- 🔔 Promemoria periodici ogni 30 minuti, 1, 2, 4, 8 o 12 ore, proposti già alla prima configurazione, con **silenzio notturno** dagli orari che scegli tu (di base dalle 23 alle 8)
 - 🎨 Tema **scuro / chiaro / sistema**
 - 🌍 Lingua **italiano / inglese / sistema**: al primo avvio segue il telefono (italiano se è in italiano, altrimenti inglese)
 - 💶 Valuta **€ / $ / £** a scelta nelle impostazioni, anche nel widget
@@ -59,6 +60,7 @@ Vuoi solo installarla? Scarica l’APK dall’**[ultima versione pubblicata](htt
 - Nessun account richiesto e nessun backend
 - Nessun accesso a internet: «Controlla aggiornamenti» apre la pagina nel browser
 - Dati salvati solo sul dispositivo; il backup CSV lo esporti tu, quando vuoi
+- Backup automatico sul cloud di Google disattivato; nel trasferimento diretto da un telefono all’altro (Android 12 e successivi) passano solo i dati dell’app
 
 ### 🧰 Compilare il progetto
 
@@ -80,7 +82,7 @@ flutter run
 - La catena di build usa Gradle 8.14.5, AGP 8.13.2 e Kotlin 2.2.21, volutamente entro la linea 8.x di AGP.
 - `android/gradle.properties` dimensiona il daemon Gradle a 2 GB di heap: su macchine con poca RAM valori più alti lo fanno terminare a metà build.
 - Le versioni pubblicate sono firmate con una chiave personale che non è nel repository: senza `android/key.properties` la build di release si ferma con un errore. Per provare l’app usa `flutter build apk --debug`.
-- I testi dell’app sono in `lib/l10n/app_it.arb` e `app_en.arb` (generati con `flutter gen-l10n`); quelli del widget in `android/app/src/main/res/values/` e `values-it/`.
+- I testi dell’app sono in `lib/l10n/app_it.arb` e `app_en.arb` (generati con `flutter gen-l10n`); quelli del widget in `android/app/src/main/res/values/`, `values-en/` e `values-it/`.
 
 ### 📂 Struttura essenziale
 
@@ -134,14 +136,15 @@ Just want to install it? Download the APK from the **[latest release](https://gi
 - 📊 Home screen with daily count, stock, costs and the last 7 days
 - 📈 History grouped by day, week and month, with charts and statistics
 - ↩️ Undo after every entry and every deletion
+- 🕒 Forgot to log? Hold I USED IT and pick the day and time; tap an entry in History to fix its time
 - 🏆 Unlockable achievements and badges
-- 📉 A reduction plan **for each product**
+- 📉 A reduction plan **for each product**, showing how much you have saved since it started
 - ⚙️ Settings with a page for each product, even when it isn't in use
 - 🗄️ Archive products and keep their history
 - 📄 CSV backup and export, which you can restore right from the first setup
 - ♿ TalkBack labels and a layout that handles enlarged system text
 - 📲 Android home screen widget in three sizes: **small**, **medium** and **large**, with a dark or light theme
-- 🔔 Periodic reminders every 30 minutes or 1, 2, 4, 8 or 12 hours, offered right at first setup
+- 🔔 Periodic reminders every 30 minutes or 1, 2, 4, 8 or 12 hours, offered right at first setup, with **quiet hours** you choose (11 PM to 8 AM by default)
 - 🎨 **Dark / light / system** theme
 - 🌍 **Italian / English / system** language: on first launch it follows your phone (Italian if the phone is in Italian, English otherwise)
 - 💶 Pick your currency (**€ / $ / £**) in Settings; the widget uses it too
@@ -152,6 +155,7 @@ Just want to install it? Download the APK from the **[latest release](https://gi
 - No account and no backend
 - No internet access: “Check for updates” opens the page in your browser
 - Data is stored only on the device; you export the CSV backup yourself, whenever you want
+- Automatic backup to Google's cloud is off; a direct phone-to-phone transfer (Android 12 and later) only carries the app's data
 
 ### 🧰 Building the project
 
@@ -173,7 +177,7 @@ flutter run
 - The build chain uses Gradle 8.14.5, AGP 8.13.2 and Kotlin 2.2.21, deliberately within the AGP 8.x line.
 - `android/gradle.properties` gives the Gradle daemon a 2 GB heap: on machines with little RAM, higher values make it stop mid-build.
 - Published releases are signed with a personal key that isn't in the repository: without `android/key.properties` the release build stops with an error. To try the app, use `flutter build apk --debug`.
-- App strings live in `lib/l10n/app_it.arb` and `app_en.arb` (generated with `flutter gen-l10n`); widget strings in `android/app/src/main/res/values/` and `values-it/`.
+- App strings live in `lib/l10n/app_it.arb` and `app_en.arb` (generated with `flutter gen-l10n`); widget strings in `android/app/src/main/res/values/`, `values-en/` and `values-it/`.
 
 The project structure is described in the Italian section above.
 
