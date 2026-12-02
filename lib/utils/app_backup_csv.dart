@@ -128,7 +128,7 @@ class AppBackupCsv {
       buffer.writeln(
         _encodeRow(<String>[
           entry.id,
-          entry.timestamp.toIso8601String(),
+          entry.timestamp.toUtc().toIso8601String(),
           '${entry.costDeducted}',
           '${entry.minutesLost}',
           entry.productId,
@@ -437,7 +437,7 @@ class AppBackupCsv {
       }
       return SmokeEntry(
         id: row[0],
-        timestamp: _parseDate(row[1]),
+        timestamp: _parseDate(row[1]).toLocal(),
         costDeducted: _parseDouble(row[2]),
         minutesLost: _parseInt(row[3]),
         productId: row[4],

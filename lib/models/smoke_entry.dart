@@ -31,7 +31,7 @@ class SmokeEntry {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'timestamp': timestamp.toIso8601String(),
+        'timestamp': timestamp.toUtc().toIso8601String(),
         'costDeducted': costDeducted,
         'minutesLost': minutesLost,
         'productId': productId,
