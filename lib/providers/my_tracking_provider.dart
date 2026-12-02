@@ -709,8 +709,9 @@ class MyTrackingProvider extends ChangeNotifier {
       });
 
   Future<({SmokeEntry entry, bool stockReturned})?> deleteEntry(
-    String id,
-  ) =>
+    String id, {
+    bool undo = false,
+  }) =>
       _serialized(() async {
         final idx = _entries.indexWhere((e) => e.id == id);
         if (idx == -1) return null;
@@ -721,7 +722,7 @@ class MyTrackingProvider extends ChangeNotifier {
           final pr = _products[pIdx];
           if (pr.tracksInventory &&
               pr.packRemaining < pr.pieces &&
-              _isFromCurrentPack(entry, pr)) {
+              (undo || _isFromCurrentPack(entry, pr))) {
             _products = List<TrackedProduct>.from(_products)
               ..[pIdx] = pr.copyWith(packRemaining: pr.packRemaining + 1);
             stockReturned = true;

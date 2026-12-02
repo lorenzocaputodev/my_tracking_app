@@ -17,7 +17,10 @@ String _entry(String id, DateTime t) => jsonEncode(<String, dynamic>{
       'productId': 'p1',
     });
 
-Future<MyTrackingProvider> _provider(Map<String, DateTime> entries) async {
+Future<MyTrackingProvider> _provider(
+  Map<String, DateTime> entries, {
+  int packRemaining = 10,
+}) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'tracked_products_v1': jsonEncode([
       <String, dynamic>{
@@ -25,7 +28,7 @@ Future<MyTrackingProvider> _provider(Map<String, DateTime> entries) async {
         'name': 'Sigarette',
         'totalCost': 6.0,
         'pieces': 20,
-        'packRemaining': 10,
+        'packRemaining': packRemaining,
       },
     ]),
     'active_product_id': 'p1',
@@ -79,6 +82,25 @@ void main() {
 
     expect(entry!.timestamp, _now);
     expect(provider.entries.last.id, entry.id);
+    provider.dispose();
+  });
+
+  test("l'annulla di una voce retrodatata restituisce la scorta", () async {
+    final provider = await _provider({
+      'a': DateTime(2026, 9, 24, 9),
+      'b': DateTime(2026, 9, 24, 12),
+      'c': DateTime(2026, 9, 24, 15),
+      'd': DateTime(2026, 9, 25, 10),
+    }, packRemaining: 19);
+
+    final entry = await provider.logEntry(at: DateTime(2026, 9, 24, 8));
+    expect(provider.activeProduct.packRemaining, 18);
+
+    final undone = await provider.deleteEntry(entry!.id, undo: true);
+
+    expect(undone!.stockReturned, isTrue);
+    expect(provider.activeProduct.packRemaining, 19);
+    expect(provider.entries, hasLength(4));
     provider.dispose();
   });
 

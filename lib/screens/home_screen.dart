@@ -328,7 +328,7 @@ class HomeScreen extends StatelessWidget {
           persist: false,
           action: SnackBarAction(
             label: context.l10n.undo,
-            onPressed: () => provider.deleteEntry(entryId),
+            onPressed: () => provider.deleteEntry(entryId, undo: true),
           ),
         ),
       );
@@ -350,7 +350,7 @@ class HomeScreen extends StatelessWidget {
           action: SnackBarAction(
             label: context.l10n.undo,
             textColor: Colors.black,
-            onPressed: () => provider.deleteEntry(entryId),
+            onPressed: () => provider.deleteEntry(entryId, undo: true),
           ),
         ),
       );
