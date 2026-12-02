@@ -260,8 +260,7 @@ void main() {
 
     Future<void> typeTime(
         WidgetTester tester, String hour, String minute) async {
-      await tester.tap(find.byIcon(Icons.keyboard_outlined));
-      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.keyboard_outlined), findsNothing);
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), hour);
       await tester.enterText(fields.at(1), minute);

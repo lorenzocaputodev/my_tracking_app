@@ -75,6 +75,7 @@ List<Widget> reminderRows(BuildContext context) {
     final warning = context.stats.warning;
     final picked = await showTimePicker(
       context: context,
+      initialEntryMode: TimePickerEntryMode.input,
       initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
       helpText: start ? l10n.quietFrom : l10n.quietUntil,
       confirmText: l10n.confirm,

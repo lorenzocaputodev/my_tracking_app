@@ -111,6 +111,7 @@ class _EntryTimeSheetState extends State<EntryTimeSheet> {
   Future<void> _selectTime() async {
     final picked = await showTimePicker(
       context: context,
+      initialEntryMode: TimePickerEntryMode.input,
       initialTime: _time,
       helpText: context.l10n.timeLabel,
       confirmText: context.l10n.confirm,
