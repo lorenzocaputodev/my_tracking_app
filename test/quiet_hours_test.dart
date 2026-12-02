@@ -129,6 +129,8 @@ void main() {
         _on.copyWith(quietEnabled: false).scheduleFingerprint,
         'on:120',
       );
+      expect(_on.legacyScheduleFingerprint, 'on:120');
+      expect(_on.scheduleFingerprint, 'on:120:quiet:1380-480');
     });
   });
 

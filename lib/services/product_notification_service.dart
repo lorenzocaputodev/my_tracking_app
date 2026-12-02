@@ -52,6 +52,7 @@ class ProductNotificationService {
   static bool _mainInitialized = false;
 
   static bool _legacyCleaned = false;
+  static bool _scheduleVerified = false;
   static bool _backgroundInitialized = false;
 
   static const _statusBarIcon = '@drawable/ic_stat_logo';
@@ -182,7 +183,7 @@ class ProductNotificationService {
     }
 
     final fingerprint = settings.scheduleFingerprint;
-    final storedFingerprint = prefs.getString(_globalReminderFingerprintKey);
+    var storedFingerprint = prefs.getString(_globalReminderFingerprintKey);
     var nextAtMs = prefs.getInt(_globalReminderNextAtKey);
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     if (storedFingerprint == fingerprint &&
@@ -191,13 +192,34 @@ class ProductNotificationService {
       await prefs.reload();
       nextAtMs = prefs.getInt(_globalReminderNextAtKey);
     }
+    if (storedFingerprint == settings.legacyScheduleFingerprint &&
+        storedFingerprint != fingerprint &&
+        nextAtMs != null &&
+        nextAtMs > nowMs) {
+      await prefs.setString(_globalReminderFingerprintKey, fingerprint);
+      storedFingerprint = fingerprint;
+    }
     final needsSchedule = storedFingerprint != fingerprint ||
         nextAtMs == null ||
         nextAtMs <= nowMs;
 
-    if (!needsSchedule) return;
+    if (!needsSchedule) {
+      if (_scheduleVerified) return;
+      _scheduleVerified = true;
+      if (await _isGlobalReminderScheduled()) return;
+    }
 
     await _scheduleGlobalReminder(settings, prefs: prefs);
+  }
+
+  static Future<bool> _isGlobalReminderScheduled() async {
+    try {
+      return await Workmanager().isScheduledByUniqueName(
+        _globalReminderWorkName,
+      );
+    } catch (_) {
+      return true;
+    }
   }
 
   static Future<void> _handleGlobalReminderTask() async {

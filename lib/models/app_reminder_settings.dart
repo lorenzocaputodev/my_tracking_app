@@ -73,9 +73,11 @@ class AppReminderSettings {
     return isQuietAt(candidate) ? quietEndAfter(candidate) : candidate;
   }
 
+  String get legacyScheduleFingerprint => 'on:$intervalMinutes';
+
   String get scheduleFingerprint => hasQuietHours
-      ? 'on:$intervalMinutes:quiet:$quietStartMinutes-$quietEndMinutes'
-      : 'on:$intervalMinutes';
+      ? '$legacyScheduleFingerprint:quiet:$quietStartMinutes-$quietEndMinutes'
+      : legacyScheduleFingerprint;
 
   // --- Salvataggio ---
 
