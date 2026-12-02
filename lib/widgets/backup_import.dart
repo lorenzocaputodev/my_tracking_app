@@ -53,18 +53,21 @@ Future<BackupImportOutcome?> importBackupFromFile(BuildContext context) async {
 
     final outcome = await provider.restoreBackup(data);
     final reminders = provider.globalReminderSettings;
-    if (reminders.enabled &&
+    final remindersOff = reminders.enabled &&
         ProductNotificationService.isSupported &&
-        !await ProductNotificationService.ensurePermission()) {
+        !await ProductNotificationService.ensurePermission();
+    if (remindersOff) {
       await provider.updateGlobalReminderSettings(
         reminders.copyWith(enabled: false),
       );
-      showFeedback(
-        l10n.restoreCompletedRemindersOff(_importSummary(l10n, outcome)),
-      );
-      return outcome;
     }
-    showFeedback(l10n.restoreCompleted(_importSummary(l10n, outcome)));
+    showFeedback(
+      restoreFeedback(
+        provider.languagePreference,
+        outcome,
+        remindersOff: remindersOff,
+      ),
+    );
     return outcome;
   } on FormatException catch (error) {
     showFeedback(
@@ -100,8 +103,19 @@ Future<bool> _confirmEmptyHistory(BuildContext context) async {
   return ok == true;
 }
 
-String _importSummary(AppLocalizations l10n, BackupImportOutcome outcome) =>
-    l10n.restoreSummary(
-      l10n.entriesCount(outcome.entries),
-      l10n.productsCount(outcome.products),
-    );
+// --- Messaggio finale ---
+
+String restoreFeedback(
+  AppLanguagePreference language,
+  BackupImportOutcome outcome, {
+  required bool remindersOff,
+}) {
+  final l10n = lookupAppLocalizations(resolveAppLocale(language));
+  final summary = l10n.restoreSummary(
+    l10n.entriesCount(outcome.entries),
+    l10n.productsCount(outcome.products),
+  );
+  return remindersOff
+      ? l10n.restoreCompletedRemindersOff(summary)
+      : l10n.restoreCompleted(summary);
+}
