@@ -39,7 +39,7 @@ Vuoi solo installarla? Scarica l’APK dall’**[ultima versione pubblicata](htt
 
 - 📦 Più prodotti da seguire, con un selettore rapido per passare dall’uno all’altro
 - 📊 Home con conteggio giornaliero, scorta, costi e ultimi 7 giorni
-- 📈 Cronologia raggruppata per giorni, settimane e mesi, con grafici e statistiche
+- 📈 Cronologia raggruppata per giorni, settimane e mesi (ricorda la tua scelta), con grafici e statistiche
 - ↩️ Annulla dopo ogni registrazione e ogni cancellazione
 - 🕒 Ti sei dimenticato di registrare? Tieni premuto HO USATO e scegli giorno e ora; tocca una registrazione nella cronologia per correggerne l’orario
 - 🏆 Obiettivi e badge sbloccabili
@@ -134,7 +134,7 @@ Just want to install it? Download the APK from the **[latest release](https://gi
 
 - 📦 Track several products, with a quick switcher to move between them
 - 📊 Home screen with daily count, stock, costs and the last 7 days
-- 📈 History grouped by day, week and month, with charts and statistics
+- 📈 History grouped by day, week and month (remembers your choice), with charts and statistics
 - ↩️ Undo after every entry and every deletion
 - 🕒 Forgot to log? Hold I USED IT and pick the day and time; tap an entry in History to fix its time
 - 🏆 Unlockable achievements and badges
