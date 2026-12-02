@@ -556,7 +556,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTapBody =>
-      'Tap I USED IT every time, or log everything at the end of the day. If you tap by mistake you can undo right away, and on Android there\'s also a widget.';
+      'Tap I USED IT every time; if you forgot, hold it down and pick the day and time. If you tap by mistake you can undo right away, and on Android there\'s also a widget.';
 
   @override
   String get onboardingProgressTitle => 'Watch\nyour progress';
@@ -604,6 +604,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undo => 'Undo';
+
+  @override
+  String get logAtTimeTitle => 'Log at a time';
+
+  @override
+  String get editTimeTitle => 'Edit time';
+
+  @override
+  String get logAtTimeHint => 'Log at a different time';
+
+  @override
+  String get dayLabel => 'Day';
+
+  @override
+  String get timeLabel => 'Time';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get otherDate => 'Other date';
+
+  @override
+  String get futureTimeError => 'You can\'t pick a future time.';
+
+  @override
+  String get logAction => 'Log';
+
+  @override
+  String entryWhenToday(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String entryWhenYesterday(String time) {
+    return 'yesterday at $time';
+  }
+
+  @override
+  String entryWhenDate(String date, String time) {
+    return 'on $date at $time';
+  }
+
+  @override
+  String loggedAt(String when) {
+    return 'Logged $when';
+  }
+
+  @override
+  String entryTimeUpdated(String when) {
+    return 'Time updated: $when';
+  }
+
+  @override
+  String get editEntryTimeHint => 'Edit the time';
 
   @override
   String get creatorLabel => 'Behind the scenes';

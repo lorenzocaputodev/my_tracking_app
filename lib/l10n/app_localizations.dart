@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTapBody.
   ///
   /// In it, this message translates to:
-  /// **'Premi HO USATO ogni volta, oppure registra tutto a fine giornata. Se tocchi per sbaglio puoi annullare subito, e su Android c\'è anche il widget.'**
+  /// **'Premi HO USATO ogni volta; se te ne sei dimenticato, tienilo premuto e scegli giorno e ora. Se tocchi per sbaglio puoi annullare subito, e su Android c\'è anche il widget.'**
   String get onboardingTapBody;
 
   /// No description provided for @onboardingProgressTitle.
@@ -1099,6 +1099,96 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Annulla'**
   String get undo;
+
+  /// No description provided for @logAtTimeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra con orario'**
+  String get logAtTimeTitle;
+
+  /// No description provided for @editTimeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica orario'**
+  String get editTimeTitle;
+
+  /// No description provided for @logAtTimeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra con un orario diverso'**
+  String get logAtTimeHint;
+
+  /// No description provided for @dayLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno'**
+  String get dayLabel;
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora'**
+  String get timeLabel;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In it, this message translates to:
+  /// **'Ieri'**
+  String get yesterday;
+
+  /// No description provided for @otherDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Altra data'**
+  String get otherDate;
+
+  /// No description provided for @futureTimeError.
+  ///
+  /// In it, this message translates to:
+  /// **'Non puoi scegliere un orario futuro.'**
+  String get futureTimeError;
+
+  /// No description provided for @logAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra'**
+  String get logAction;
+
+  /// No description provided for @entryWhenToday.
+  ///
+  /// In it, this message translates to:
+  /// **'oggi alle {time}'**
+  String entryWhenToday(String time);
+
+  /// No description provided for @entryWhenYesterday.
+  ///
+  /// In it, this message translates to:
+  /// **'ieri alle {time}'**
+  String entryWhenYesterday(String time);
+
+  /// No description provided for @entryWhenDate.
+  ///
+  /// In it, this message translates to:
+  /// **'il {date} alle {time}'**
+  String entryWhenDate(String date, String time);
+
+  /// No description provided for @loggedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Registrato {when}'**
+  String loggedAt(String when);
+
+  /// No description provided for @entryTimeUpdated.
+  ///
+  /// In it, this message translates to:
+  /// **'Orario aggiornato: {when}'**
+  String entryTimeUpdated(String when);
+
+  /// No description provided for @editEntryTimeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica l\'orario'**
+  String get editEntryTimeHint;
 
   /// No description provided for @creatorLabel.
   ///

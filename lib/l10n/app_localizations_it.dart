@@ -558,7 +558,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingTapBody =>
-      'Premi HO USATO ogni volta, oppure registra tutto a fine giornata. Se tocchi per sbaglio puoi annullare subito, e su Android c\'è anche il widget.';
+      'Premi HO USATO ogni volta; se te ne sei dimenticato, tienilo premuto e scegli giorno e ora. Se tocchi per sbaglio puoi annullare subito, e su Android c\'è anche il widget.';
 
   @override
   String get onboardingProgressTitle => 'Osserva\ni tuoi progressi';
@@ -606,6 +606,61 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get undo => 'Annulla';
+
+  @override
+  String get logAtTimeTitle => 'Registra con orario';
+
+  @override
+  String get editTimeTitle => 'Modifica orario';
+
+  @override
+  String get logAtTimeHint => 'Registra con un orario diverso';
+
+  @override
+  String get dayLabel => 'Giorno';
+
+  @override
+  String get timeLabel => 'Ora';
+
+  @override
+  String get yesterday => 'Ieri';
+
+  @override
+  String get otherDate => 'Altra data';
+
+  @override
+  String get futureTimeError => 'Non puoi scegliere un orario futuro.';
+
+  @override
+  String get logAction => 'Registra';
+
+  @override
+  String entryWhenToday(String time) {
+    return 'oggi alle $time';
+  }
+
+  @override
+  String entryWhenYesterday(String time) {
+    return 'ieri alle $time';
+  }
+
+  @override
+  String entryWhenDate(String date, String time) {
+    return 'il $date alle $time';
+  }
+
+  @override
+  String loggedAt(String when) {
+    return 'Registrato $when';
+  }
+
+  @override
+  String entryTimeUpdated(String when) {
+    return 'Orario aggiornato: $when';
+  }
+
+  @override
+  String get editEntryTimeHint => 'Modifica l\'orario';
 
   @override
   String get creatorLabel => 'Dietro le quinte';

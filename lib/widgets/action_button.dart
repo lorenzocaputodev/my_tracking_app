@@ -1,5 +1,5 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_fonts.dart';
 import '../theme/theme_context.dart';
 
@@ -8,6 +8,7 @@ class ActionButton extends StatefulWidget {
   final VoidCallback onTap;
   final String actionLabel;
   final VoidCallback? onLongPress;
+  final String? longPressHint;
 
   const ActionButton({
     super.key,
@@ -15,6 +16,7 @@ class ActionButton extends StatefulWidget {
     required this.onTap,
     required this.actionLabel,
     this.onLongPress,
+    this.longPressHint,
   });
 
   @override
@@ -25,9 +27,6 @@ class _ActionButtonState extends State<ActionButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
-  Timer? _longPressTimer;
-
-  static const _longPressDuration = Duration(milliseconds: 2500);
 
   @override
   void initState() {
@@ -43,7 +42,6 @@ class _ActionButtonState extends State<ActionButton>
 
   @override
   void dispose() {
-    _longPressTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -53,17 +51,10 @@ class _ActionButtonState extends State<ActionButton>
     widget.onTap();
   }
 
-  void _onPointerDown() {
-    if (widget.onLongPress == null) return;
-    _longPressTimer?.cancel();
-    _longPressTimer = Timer(_longPressDuration, () {
-      widget.onLongPress!();
-    });
-  }
-
-  void _onPointerUp() {
-    _longPressTimer?.cancel();
-    _longPressTimer = null;
+  void _handleLongPress() {
+    HapticFeedback.mediumImpact();
+    _controller.forward().then((_) => _controller.reverse());
+    widget.onLongPress!();
   }
 
   @override
@@ -108,47 +99,45 @@ class _ActionButtonState extends State<ActionButton>
 
     return Semantics(
       button: true,
-      child: Listener(
-        onPointerDown: (_) => _onPointerDown(),
-        onPointerUp: (_) => _onPointerUp(),
-        onPointerCancel: (_) => _onPointerUp(),
-        child: GestureDetector(
-          onTap: _handleTap,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: Container(
-              width: widget.size,
-              height: widget.size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: gradientColors,
-                  center: const Alignment(-0.2, -0.2),
-                  radius: isDark ? 0.98 : 0.92,
+      onLongPressHint: widget.onLongPress == null ? null : widget.longPressHint,
+      child: GestureDetector(
+        onTap: _handleTap,
+        onLongPress: widget.onLongPress == null ? null : _handleLongPress,
+        child: ScaleTransition(
+          scale: _scaleAnimation,
+          child: Container(
+            width: widget.size,
+            height: widget.size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: gradientColors,
+                center: const Alignment(-0.2, -0.2),
+                radius: isDark ? 0.98 : 0.92,
+              ),
+              border: Border.all(color: buttonBorderColor, width: 1.1),
+              boxShadow: buttonShadows,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.bolt_rounded,
+                  color: textColor,
+                  size: widget.size * 0.32,
                 ),
-                border: Border.all(color: buttonBorderColor, width: 1.1),
-                boxShadow: buttonShadows,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.bolt_rounded,
-                    color: textColor,
-                    size: widget.size * 0.32,
+                const SizedBox(height: 6),
+                Text(
+                  widget.actionLabel.toUpperCase(),
+                  style: TextStyle(
+                    fontFamily: AppFonts.display,
+                    fontSize: widget.size * 0.09,
+                    fontWeight: FontWeight.w700,
+                    color: labelColor,
+                    letterSpacing: 1.5,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    widget.actionLabel.toUpperCase(),
-                    style: TextStyle(fontFamily: AppFonts.display,
-                      fontSize: widget.size * 0.09,
-                      fontWeight: FontWeight.w700,
-                      color: labelColor,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

@@ -11,6 +11,7 @@ import '../theme/theme_context.dart';
 import '../utils/app_clock.dart';
 import '../utils/app_formatters.dart';
 import '../utils/history_grouping.dart';
+import 'entry_time_sheet.dart';
 import 'pill_selector.dart';
 import 'tappable_card.dart';
 import '../l10n/l10n.dart';
@@ -418,46 +419,74 @@ class _EntryRow extends StatelessWidget {
           color: context.stats.onDanger,
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 52,
-              child: Text(
-                _hhmm(entry.timestamp.toLocal()),
-                style: TextStyle(
-                  fontFamily: AppFonts.sans,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: context.accent,
+      child: InkWell(
+        onTap: () => _editTime(context),
+        child: Semantics(
+          onTapHint: context.l10n.editEntryTimeHint,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 52,
+                  child: Text(
+                    _hhmm(entry.timestamp.toLocal()),
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: context.accent,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                productName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppFonts.sans,
-                  fontSize: 13,
-                  color: colors.textBody,
+                Expanded(
+                  child: Text(
+                    productName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 13,
+                      color: colors.textBody,
+                    ),
+                  ),
                 ),
-              ),
+                Text(
+                  '${formatMoney(entry.costDeducted)}$minutes',
+                  style: TextStyle(
+                    fontFamily: AppFonts.sans,
+                    fontSize: 12,
+                    color: colors.textMuted,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '${formatMoney(entry.costDeducted)}$minutes',
-              style: TextStyle(
-                fontFamily: AppFonts.sans,
-                fontSize: 12,
-                color: colors.textMuted,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  Future<void> _editTime(BuildContext context) async {
+    final at = await showEntryTimeSheet(
+      context,
+      initial: entry.timestamp,
+      editing: true,
+    );
+    if (at == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.entryTimeUpdated(entryWhenLabel(context, at));
+    final updated = await provider.updateEntryTime(entry.id, at);
+    if (!updated) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 3),
+          persist: false,
+        ),
+      );
   }
 }
 

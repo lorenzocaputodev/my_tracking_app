@@ -664,7 +664,10 @@ class MyTrackingProvider extends ChangeNotifier {
 
   // --- Voci cronologia ---
 
-  Future<SmokeEntry?> logEntry({String? productId}) => _serialized(() async {
+  Future<SmokeEntry?> logEntry({String? productId, DateTime? at}) =>
+      _serialized(() async {
+        final now = appNow();
+        if (at != null && at.isAfter(now)) return null;
         final pid = productId ?? _activeProductId;
         final pIdx = _products.indexWhere((p) => p.id == pid);
         if (pIdx == -1) return null;
@@ -674,12 +677,12 @@ class MyTrackingProvider extends ChangeNotifier {
 
         final entry = SmokeEntry(
           id: const Uuid().v4(),
-          timestamp: appNow(),
+          timestamp: at ?? now,
           costDeducted: p.unitCost,
           minutesLost: p.minutesLost,
           productId: pid,
         );
-        _entries.add(entry);
+        _insertEntrySorted(entry);
         if (p.tracksInventory) {
           _products[pIdx] = p.copyWith(packRemaining: p.packRemaining - 1);
         }
@@ -755,9 +758,7 @@ class MyTrackingProvider extends ChangeNotifier {
       _serialized(() async {
         final entry = deleted.entry;
         if (_entries.any((e) => e.id == entry.id)) return;
-        final at =
-            _entries.indexWhere((e) => e.timestamp.isAfter(entry.timestamp));
-        _entries.insert(at == -1 ? _entries.length : at, entry);
+        _insertEntrySorted(entry);
         if (deleted.stockReturned) {
           final pIdx = _products.indexWhere((p) => p.id == entry.productId);
           if (pIdx != -1 && _products[pIdx].packRemaining > 0) {
@@ -774,6 +775,29 @@ class MyTrackingProvider extends ChangeNotifier {
           if (badgesChanged) await _persistAchievements();
         }
       });
+
+  Future<bool> updateEntryTime(String id, DateTime timestamp) =>
+      _serialized(() async {
+        if (timestamp.isAfter(appNow())) return false;
+        final idx = _entries.indexWhere((e) => e.id == id);
+        if (idx == -1) return false;
+        final updated = _entries[idx].copyWith(timestamp: timestamp);
+        _entries.removeAt(idx);
+        _insertEntrySorted(updated);
+        final badgesChanged = _evaluateAchievements();
+        notifyListeners();
+        try {
+          await _persist();
+        } finally {
+          if (badgesChanged) await _persistAchievements();
+        }
+        return true;
+      });
+
+  void _insertEntrySorted(SmokeEntry entry) {
+    final at = _entries.indexWhere((e) => e.timestamp.isAfter(entry.timestamp));
+    _entries.insert(at == -1 ? _entries.length : at, entry);
+  }
 
   Future<void> clearHistory() => _serialized(() async {
         _entries.clear();

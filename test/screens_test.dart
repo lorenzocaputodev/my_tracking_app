@@ -269,6 +269,8 @@ void main() {
         label: 'HO USATO',
         isButton: true,
         hasTapAction: true,
+        hasLongPressAction: true,
+        onLongPressHint: 'Registra con un orario diverso',
       ),
     );
 

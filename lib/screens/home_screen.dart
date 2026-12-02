@@ -4,6 +4,7 @@ import '../providers/my_tracking_provider.dart';
 import '../utils/app_clock.dart';
 import '../utils/app_formatters.dart';
 import '../widgets/action_button.dart';
+import '../widgets/entry_time_sheet.dart';
 import '../widgets/option_sheet.dart';
 import '../widgets/stats_card.dart';
 import '../widgets/week_bars.dart';
@@ -54,7 +55,8 @@ class HomeScreen extends StatelessWidget {
       ),
       title: Text(
         'My Tracking App',
-        style: TextStyle(fontFamily: AppFonts.sans,
+        style: TextStyle(
+          fontFamily: AppFonts.sans,
           fontWeight: FontWeight.w800,
           fontSize: 22,
           letterSpacing: -0.5,
@@ -161,7 +163,8 @@ class HomeScreen extends StatelessWidget {
                                 .timeAgo(provider.timeSinceLastEntry)
                                 .toUpperCase(),
                           ),
-                          style: TextStyle(fontFamily: AppFonts.sans,
+                          style: TextStyle(
+                            fontFamily: AppFonts.sans,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: turquoise.withValues(alpha: 0.8),
@@ -185,6 +188,9 @@ class HomeScreen extends StatelessWidget {
                           ActionButton(
                             size: size.width * 0.55,
                             actionLabel: context.l10n.logButton,
+                            longPressHint: context.l10n.logAtTimeHint,
+                            onLongPress: () =>
+                                _logAtChosenTime(context, provider),
                             onTap: () async {
                               if (provider.activeProduct.tracksInventory &&
                                   provider.packRemaining <= 0) {
@@ -281,16 +287,43 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _logAtChosenTime(
+    BuildContext context,
+    MyTrackingProvider provider,
+  ) async {
+    final at = await showEntryTimeSheet(
+      context,
+      initial: appNow(),
+      editing: false,
+    );
+    if (at == null || !context.mounted) return;
+    final entry = await provider.logEntry(at: at);
+    if (entry == null || !context.mounted) return;
+    if (provider.activeProduct.tracksInventory && provider.packRemaining == 0) {
+      _showPackFinishedAlert(context, provider, entry.id);
+      return;
+    }
+    _showUndoLogged(
+      context,
+      provider,
+      entry.id,
+      message: context.l10n.loggedAt(entryWhenLabel(context, entry.timestamp)),
+    );
+  }
+
   void _showUndoLogged(
     BuildContext context,
     MyTrackingProvider provider,
-    String entryId,
-  ) {
+    String entryId, {
+    String? message,
+  }) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(context.l10n.loggedToday(provider.dailyCount)),
+          content: Text(
+            message ?? context.l10n.loggedToday(provider.dailyCount),
+          ),
           duration: const Duration(seconds: 3),
           persist: false,
           action: SnackBarAction(
@@ -365,7 +398,8 @@ class _DailyLimitBanner extends StatelessWidget {
           Flexible(
             child: Text(
               message,
-              style: TextStyle(fontFamily: AppFonts.sans,
+              style: TextStyle(
+                fontFamily: AppFonts.sans,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: color,
@@ -419,7 +453,8 @@ class _OpenPackButton extends StatelessWidget {
               Text(
                 context.l10n.newStockButton,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontWeight: FontWeight.w900,
                   color: context.stats.warning,
                   fontSize: 14,
@@ -559,7 +594,8 @@ class _DailyCounter extends StatelessWidget {
           child: Text(
             '$count',
             key: ValueKey(count),
-            style: TextStyle(fontFamily: AppFonts.sans,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
               fontSize: fontSize,
               fontWeight: FontWeight.w900,
               color: context.colors.textHeading,
@@ -570,7 +606,8 @@ class _DailyCounter extends StatelessWidget {
         ),
         Text(
           context.l10n.todayCaps,
-          style: TextStyle(fontFamily: AppFonts.sans,
+          style: TextStyle(
+            fontFamily: AppFonts.sans,
             fontSize: 12,
             color: context.colors.textMuted,
             fontWeight: FontWeight.bold,
@@ -593,7 +630,8 @@ class _SubLabel extends StatelessWidget {
         : context.l10n.costPerUse;
     return Text(
       context.l10n.labelValue(label, formatMoney(provider.config.unitCost)),
-      style: TextStyle(fontFamily: AppFonts.sans,
+      style: TextStyle(
+        fontFamily: AppFonts.sans,
         fontSize: 12,
         color: Colors.grey.withValues(alpha: 0.6),
       ),
@@ -643,7 +681,8 @@ class _HomeInsightBadge extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             context.l10n.homeInsight(insight),
-            style: TextStyle(fontFamily: AppFonts.sans,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: color,

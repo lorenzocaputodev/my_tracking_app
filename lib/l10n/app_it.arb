@@ -325,7 +325,7 @@
   "onboardingTimeTitle": "Quanto tempo\nti costa?",
   "onboardingTimeBody": "Puoi aggiungere una stima dei minuti di vita persi per ogni utilizzo: è un valore simbolico, non il tempo per consumarlo. Se non ti serve, scegli «Nessuna stima».",
   "onboardingTapTitle": "Un tocco\nper registrare",
-  "onboardingTapBody": "Premi HO USATO ogni volta, oppure registra tutto a fine giornata. Se tocchi per sbaglio puoi annullare subito, e su Android c'è anche il widget.",
+  "onboardingTapBody": "Premi HO USATO ogni volta; se te ne sei dimenticato, tienilo premuto e scegli giorno e ora. Se tocchi per sbaglio puoi annullare subito, e su Android c'è anche il widget.",
   "onboardingProgressTitle": "Osserva\ni tuoi progressi",
   "onboardingProgressBody": "Cronologia per giorni, settimane e mesi, obiettivi e un piano di riduzione. Con il backup non perdi nulla.",
   "skip": "Salta",
@@ -354,6 +354,59 @@
     }
   },
   "undo": "Annulla",
+  "logAtTimeTitle": "Registra con orario",
+  "editTimeTitle": "Modifica orario",
+  "logAtTimeHint": "Registra con un orario diverso",
+  "dayLabel": "Giorno",
+  "timeLabel": "Ora",
+  "yesterday": "Ieri",
+  "otherDate": "Altra data",
+  "futureTimeError": "Non puoi scegliere un orario futuro.",
+  "logAction": "Registra",
+  "entryWhenToday": "oggi alle {time}",
+  "@entryWhenToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryWhenYesterday": "ieri alle {time}",
+  "@entryWhenYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryWhenDate": "il {date} alle {time}",
+  "@entryWhenDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "loggedAt": "Registrato {when}",
+  "@loggedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTimeUpdated": "Orario aggiornato: {when}",
+  "@entryTimeUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "editEntryTimeHint": "Modifica l'orario",
   "creatorLabel": "Dietro le quinte",
   "creatorTitle": "Fatta con amore",
   "creatorMessage": "Ideata e sviluppata da Lorenzo Caputo, un tocco alla volta.",
