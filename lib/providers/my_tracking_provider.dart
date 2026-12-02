@@ -402,6 +402,7 @@ class MyTrackingProvider extends ChangeNotifier {
   }
 
   Future<void> _reloadFromPrefs() async {
+    clearCalendarDayCache();
     final prefs = await SharedPreferences.getInstance();
     await prefs.reload();
     _hydrateFromPrefs(prefs);
@@ -1519,10 +1520,15 @@ class MyTrackingProvider extends ChangeNotifier {
     await prefs.remove(_keyWidgetProductSnapshots);
   }
 
+  static final Expando<String> _encodedEntries = Expando<String>();
+
+  static String _encodeEntry(SmokeEntry entry) =>
+      _encodedEntries[entry] ??= jsonEncode(entry.toJson());
+
   Future<void> _persistEntriesOnly(SharedPreferences prefs) async {
     await prefs.setStringList(
       _keyEntries,
-      _entries.map((entry) => jsonEncode(entry.toJson())).toList(),
+      _entries.map(_encodeEntry).toList(),
     );
   }
 

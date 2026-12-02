@@ -48,6 +48,32 @@ void main() {
       expect(addDays(DateTime(2026, 10, 25), 1), DateTime(2026, 10, 26));
     });
 
+    test('addDays attraversa fine mese, fine anno e anni bisestili', () {
+      expect(addDays(DateTime(2026, 12, 31), 1), DateTime(2027, 1, 1));
+      expect(addDays(DateTime(2027, 1, 1), -1), DateTime(2026, 12, 31));
+      expect(addDays(DateTime(2026, 3, 1), -1), DateTime(2026, 2, 28));
+      expect(addDays(DateTime(2028, 3, 1), -1), DateTime(2028, 2, 29));
+      expect(addDays(DateTime(2026, 1, 31), 30), DateTime(2026, 3, 2));
+      expect(addDays(DateTime(2026, 9, 25), 0), DateTime(2026, 9, 25));
+    });
+
+    test('dateOnly porta a mezzanotte e riusa il giorno già calcolato', () {
+      final evening = dateOnly(DateTime(2026, 10, 25, 23, 59));
+      final morning = dateOnly(DateTime(2026, 10, 25, 0, 1));
+      expect(evening, DateTime(2026, 10, 25));
+      expect(identical(evening, morning), isTrue);
+      expect(dateOnly(DateTime(2026, 3, 29, 12)), DateTime(2026, 3, 29));
+
+      final utc = DateTime.utc(2026, 9, 25, 22, 30);
+      final local = utc.toLocal();
+      expect(dateOnly(utc), DateTime(local.year, local.month, local.day));
+
+      clearCalendarDayCache();
+      final fresh = dateOnly(DateTime(2026, 10, 25, 8));
+      expect(fresh, DateTime(2026, 10, 25));
+      expect(identical(fresh, evening), isFalse);
+    });
+
     test('daysBetween conta i giorni anche se uno dura 23 o 25 ore', () {
       expect(daysBetween(DateTime(2026, 3, 27), DateTime(2026, 4, 2)), 6);
       expect(daysBetween(DateTime(2026, 10, 24), DateTime(2026, 10, 27)), 3);
