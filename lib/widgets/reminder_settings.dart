@@ -144,7 +144,7 @@ List<Widget> reminderRows(BuildContext context) {
       ),
     if (supported && reminders.enabled)
       SettingsRow(
-        icon: Icons.bedtime_rounded,
+        icon: Icons.notifications_paused_rounded,
         title: l10n.quietHours,
         subtitle: l10n.quietHoursSubtitle,
         trailing: Switch(
