@@ -311,6 +311,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  static const _undoDuration = Duration(seconds: 5);
+
   void _showUndoLogged(
     BuildContext context,
     MyTrackingProvider provider,
@@ -324,7 +326,7 @@ class HomeScreen extends StatelessWidget {
           content: Text(
             message ?? context.l10n.loggedToday(provider.dailyCount),
           ),
-          duration: const Duration(seconds: 3),
+          duration: _undoDuration,
           persist: false,
           action: SnackBarAction(
             label: context.l10n.undo,
@@ -345,7 +347,7 @@ class HomeScreen extends StatelessWidget {
         SnackBar(
           content: Text(context.l10n.stockFinished(provider.config.name)),
           backgroundColor: context.stats.warning,
-          duration: const Duration(seconds: 4),
+          duration: _undoDuration,
           persist: false,
           action: SnackBarAction(
             label: context.l10n.undo,

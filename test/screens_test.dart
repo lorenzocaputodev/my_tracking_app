@@ -206,6 +206,30 @@ void main() {
     await _dispose(tester, provider);
   });
 
+  testWidgets('Annulla resta visibile per cinque secondi', (tester) async {
+    final provider = await _pump(
+      tester,
+      const HomeScreen(),
+      <String, Object>{
+        'tracked_products_v1': jsonEncode([_product('p1', 'Sigarette')]),
+        'active_product_id': 'p1',
+      },
+    );
+
+    await tester.tap(find.text('HO USATO'));
+    await _settleAsync(tester);
+    expect(find.text('Annulla'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 4200));
+    expect(find.text('Annulla'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Annulla'), findsNothing);
+
+    await _dispose(tester, provider);
+  });
+
   testWidgets('la home mostra costi e minuti quando ci sono', (tester) async {
     final provider = await _pump(
       tester,
