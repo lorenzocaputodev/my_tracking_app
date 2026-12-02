@@ -1070,11 +1070,29 @@ abstract class AppLocalizations {
   /// **'Annulla'**
   String get undo;
 
+  /// No description provided for @creatorLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Dietro le quinte'**
+  String get creatorLabel;
+
+  /// No description provided for @creatorTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatta con amore'**
+  String get creatorTitle;
+
   /// No description provided for @creatorMessage.
   ///
   /// In it, this message translates to:
-  /// **'Applicazione creata da Lorenzo Caputo, with love <3'**
+  /// **'Ideata e sviluppata da Lorenzo Caputo, un tocco alla volta.'**
   String get creatorMessage;
+
+  /// No description provided for @creatorDismiss.
+  ///
+  /// In it, this message translates to:
+  /// **'Bye Bye'**
+  String get creatorDismiss;
 
   /// No description provided for @stockFinished.
   ///

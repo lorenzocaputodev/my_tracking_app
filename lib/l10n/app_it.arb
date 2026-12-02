@@ -349,7 +349,10 @@
     }
   },
   "undo": "Annulla",
-  "creatorMessage": "Applicazione creata da Lorenzo Caputo, with love <3",
+  "creatorLabel": "Dietro le quinte",
+  "creatorTitle": "Fatta con amore",
+  "creatorMessage": "Ideata e sviluppata da Lorenzo Caputo, un tocco alla volta.",
+  "creatorDismiss": "Bye Bye",
   "stockFinished": "📦 {name} terminato!",
   "@stockFinished": {
     "placeholders": {

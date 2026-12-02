@@ -61,6 +61,7 @@ class SettingsRow extends StatelessWidget {
 
   final Widget? trailing;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final Color? color;
   final bool enabled;
 
@@ -71,6 +72,7 @@ class SettingsRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.onLongPress,
     this.color,
     this.enabled = true,
   });
@@ -132,7 +134,11 @@ class SettingsRow extends StatelessWidget {
     );
     return Opacity(
       opacity: enabled ? 1 : 0.45,
-      child: InkWell(onTap: enabled ? onTap : null, child: row),
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        onLongPress: enabled ? onLongPress : null,
+        child: row,
+      ),
     );
   }
 }

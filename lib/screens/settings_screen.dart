@@ -12,6 +12,7 @@ import '../theme/theme_context.dart';
 import '../utils/app_clock.dart';
 import '../utils/backup_file_service.dart';
 import '../widgets/backup_import.dart';
+import '../widgets/creator_dialog.dart';
 import '../widgets/pill_selector.dart';
 import '../widgets/reminder_settings.dart';
 import '../widgets/settings_rows.dart';
@@ -314,6 +315,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? context.l10n.installedVersion(snapshot.data!)
                       : context.l10n.opensReleasesPage,
                   onTap: _openReleasesPage,
+                  onLongPress: () =>
+                      showCreatorDialog(context, version: snapshot.data),
                 ),
               ),
             ],

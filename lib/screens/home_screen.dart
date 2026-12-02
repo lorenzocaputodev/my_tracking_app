@@ -185,8 +185,6 @@ class HomeScreen extends StatelessWidget {
                           ActionButton(
                             size: size.width * 0.55,
                             actionLabel: context.l10n.logButton,
-                            onLongPress: () =>
-                                _showCreatorEasterEgg(context, turquoise),
                             onTap: () async {
                               if (provider.activeProduct.tracksInventory &&
                                   provider.packRemaining <= 0) {
@@ -301,89 +299,6 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       );
-  }
-
-  void _showCreatorEasterEgg(BuildContext context, Color accent) {
-    showDialog<void>(
-      context: context,
-      barrierColor: Colors.black54,
-      builder: (ctx) {
-        final isDark = ctx.isDark;
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: isDark
-                      ? [const Color(0xFF1A2F2F), const Color(0xFF0D1818)]
-                      : [const Color(0xFFE8FAFA), Colors.white],
-                ),
-                border: Border.all(
-                  color: accent.withValues(alpha: 0.35),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.25),
-                    blurRadius: 32,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(28, 32, 28, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.favorite_rounded, color: accent, size: 44),
-                    const SizedBox(height: 20),
-                    Text(
-                      context.l10n.creatorMessage,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontFamily: AppFonts.sans,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
-                        color: context.colors.textHeading,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    SizedBox(
-                      width: double.infinity,
-                      child: TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(),
-                        style: TextButton.styleFrom(
-                          foregroundColor: accent,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(
-                              color: accent.withValues(alpha: 0.5),
-                            ),
-                          ),
-                        ),
-                        child: const Text(
-                          'Bye Bye',
-                          style: TextStyle(fontFamily: AppFonts.sans,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
   }
 
   void _showPackFinishedAlert(

@@ -592,8 +592,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get undo => 'Annulla';
 
   @override
+  String get creatorLabel => 'Dietro le quinte';
+
+  @override
+  String get creatorTitle => 'Fatta con amore';
+
+  @override
   String get creatorMessage =>
-      'Applicazione creata da Lorenzo Caputo, with love <3';
+      'Ideata e sviluppata da Lorenzo Caputo, un tocco alla volta.';
+
+  @override
+  String get creatorDismiss => 'Bye Bye';
 
   @override
   String stockFinished(String name) {

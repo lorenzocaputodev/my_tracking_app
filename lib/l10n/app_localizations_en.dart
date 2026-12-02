@@ -591,7 +591,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
-  String get creatorMessage => 'App created by Lorenzo Caputo, with love <3';
+  String get creatorLabel => 'Behind the scenes';
+
+  @override
+  String get creatorTitle => 'Made with love';
+
+  @override
+  String get creatorMessage =>
+      'Designed and built by Lorenzo Caputo, one tap at a time.';
+
+  @override
+  String get creatorDismiss => 'Bye Bye';
 
   @override
   String stockFinished(String name) {

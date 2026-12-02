@@ -368,6 +368,36 @@ void main() {
     await _dispose(tester, provider);
   });
 
+  testWidgets(
+      "la pressione lunga su aggiornamenti apre il messaggio dell'autore", (
+    tester,
+  ) async {
+    final provider = await _pump(
+      tester,
+      const SettingsScreen(),
+      <String, Object>{
+        'tracked_products_v1': jsonEncode([_product('p1', 'Sigarette')]),
+        'active_product_id': 'p1',
+      },
+    );
+
+    await tester.scrollUntilVisible(find.text('Controlla aggiornamenti'), 300);
+    expect(find.text('Fatta con amore'), findsNothing);
+
+    await tester.longPress(find.text('Controlla aggiornamenti'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Fatta con amore'), findsOneWidget);
+    expect(find.text('DIETRO LE QUINTE'), findsOneWidget);
+
+    await tester.tap(find.text('Bye Bye'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.text('Fatta con amore'), findsNothing);
+
+    await _dispose(tester, provider);
+  });
+
   // --- Impostazioni del prodotto ---
 
   testWidgets('la pagina del prodotto salva e annulla le modifiche', (
