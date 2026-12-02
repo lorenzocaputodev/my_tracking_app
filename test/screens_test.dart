@@ -402,6 +402,50 @@ void main() {
 
   // --- Impostazioni del prodotto ---
 
+  testWidgets('archiviare con modifiche aperte chiude la pagina', (
+    tester,
+  ) async {
+    final provider = await _pump(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ProductSettingsScreen(productId: 'p2'),
+              ),
+            ),
+            child: const Text('apri'),
+          ),
+        ),
+      ),
+      <String, Object>{
+        'tracked_products_v1': jsonEncode([
+          _product('p1', 'Sigarette'),
+          _product('p2', 'Svapo'),
+        ]),
+        'active_product_id': 'p1',
+      },
+    );
+
+    await tester.tap(find.text('apri'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Svapo'), 'X');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Altre azioni'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archivia'));
+    await _settleAsync(tester);
+    await tester.pumpAndSettle();
+
+    expect(provider.archivedProducts.map((p) => p.id), ['p2']);
+    expect(find.text('Scartare le modifiche?'), findsNothing);
+    expect(find.byType(ProductSettingsScreen), findsNothing);
+    expect(find.text('apri'), findsOneWidget);
+
+    await _dispose(tester, provider);
+  });
+
   testWidgets('la pagina del prodotto salva e annulla le modifiche', (
     tester,
   ) async {

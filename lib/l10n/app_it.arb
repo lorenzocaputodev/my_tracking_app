@@ -411,6 +411,14 @@
   "creatorTitle": "Fatta con amore",
   "creatorMessage": "Ideata e sviluppata da Lorenzo Caputo, un tocco alla volta.",
   "creatorDismiss": "Bye Bye",
+  "creatorVersion": "My Tracking App · v{version}",
+  "@creatorVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "stockFinished": "📦 {name} terminato!",
   "@stockFinished": {
     "placeholders": {

@@ -86,7 +86,6 @@ void main() {
       _prefs(perDay: fourPerDay, planStart: DateTime(2026, 9, 20, 10)),
     );
 
-    // 5 giorni (20-24) x 10 di media iniziale = 50; usate 20; 30 x 0,30 = 9,00
     expect(provider.reductionPlanSavings('p1'), closeTo(9.0, 1e-9));
     provider.dispose();
   });
@@ -99,7 +98,6 @@ void main() {
       ),
     );
 
-    // 1 giorno x 10 = 10; usate 15; -5 x 0,30 = -1,50
     expect(provider.reductionPlanSavings('p1'), closeTo(-1.5, 1e-9));
     provider.dispose();
   });

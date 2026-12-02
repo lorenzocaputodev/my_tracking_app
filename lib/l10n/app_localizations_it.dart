@@ -676,6 +676,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get creatorDismiss => 'Bye Bye';
 
   @override
+  String creatorVersion(String version) {
+    return 'My Tracking App · v$version';
+  }
+
+  @override
   String stockFinished(String name) {
     return '📦 $name terminato!';
   }

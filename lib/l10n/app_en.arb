@@ -186,6 +186,7 @@
   "creatorTitle": "Made with love",
   "creatorMessage": "Designed and built by Lorenzo Caputo, one tap at a time.",
   "creatorDismiss": "Bye Bye",
+  "creatorVersion": "My Tracking App · v{version}",
   "stockFinished": "📦 Out of {name}!",
   "overLimit": "Over your limit ({count}/{limit})",
   "dailyLimitReached": "Daily limit reached ({count}/{limit})",

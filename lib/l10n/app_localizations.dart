@@ -1214,6 +1214,12 @@ abstract class AppLocalizations {
   /// **'Bye Bye'**
   String get creatorDismiss;
 
+  /// No description provided for @creatorVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'My Tracking App · v{version}'**
+  String creatorVersion(String version);
+
   /// No description provided for @stockFinished.
   ///
   /// In it, this message translates to:

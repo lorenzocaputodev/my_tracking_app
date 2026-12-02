@@ -125,7 +125,7 @@ class CreatorDialog extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
                   child: Text(
-                    'My Tracking App · v$version',
+                    l10n.creatorVersion(version!),
                     style: TextStyle(
                       fontFamily: AppFonts.sans,
                       fontSize: 12,
