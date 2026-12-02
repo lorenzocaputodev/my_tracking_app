@@ -1257,6 +1257,7 @@ class MyTrackingProvider extends ChangeNotifier {
     final previousCurrency = _currency;
     final previousOnboardingDone = prefs.getBool(_keyOnboardingDone) ?? false;
     final previousSetupDone = prefs.getBool(_keyHasCompletedSetup) ?? false;
+    final previousPending = _readPendingWidgetEntries(prefs);
 
     _products = List<TrackedProduct>.from(data.products);
     _entries = List<SmokeEntry>.from(data.entries)
@@ -1289,10 +1290,10 @@ class MyTrackingProvider extends ChangeNotifier {
         prefs,
         onboardingDone: onboardingDone,
         hasCompletedSetup: hasCompletedSetup,
-        clearWidgetTransientState: true,
         clearLegacyConfig: true,
       );
       await _verifyPersistedState(prefs);
+      await _clearWidgetTransientState(prefs);
     } catch (_) {
       _products = previousProducts;
       _entries = previousEntries;
@@ -1314,6 +1315,11 @@ class MyTrackingProvider extends ChangeNotifier {
           hasCompletedSetup: previousSetupDone,
         );
       } catch (_) {}
+      for (final pending in previousPending.entries) {
+        try {
+          await prefs.setString(pending.key, pending.value);
+        } catch (_) {}
+      }
       notifyListeners();
       await syncWidgets();
       rethrow;
@@ -1491,11 +1497,26 @@ class MyTrackingProvider extends ChangeNotifier {
       ..[idx] = product.copyWith(packRemaining: product.packRemaining - 1);
   }
 
-  Future<void> _removePendingWidgetEntries(SharedPreferences prefs) async {
+  Map<String, String> _readPendingWidgetEntries(SharedPreferences prefs) {
+    final pending = <String, String>{};
+    for (final key in prefs.getKeys()) {
+      if (key != _keyWidgetPendingEntries &&
+          !key.startsWith(_keyWidgetPendingEntryPrefix)) {
+        continue;
+      }
+      final value = prefs.getString(key);
+      if (value != null) pending[key] = value;
+    }
+    return pending;
+  }
+
+  Future<void> _clearWidgetTransientState(SharedPreferences prefs) async {
     await prefs.remove(_keyWidgetPendingEntries);
     for (final key in prefs.getKeys().toList()) {
       if (key.startsWith(_keyWidgetPendingEntryPrefix)) await prefs.remove(key);
     }
+    await prefs.remove(_keyWidgetSnapshot);
+    await prefs.remove(_keyWidgetProductSnapshots);
   }
 
   Future<void> _persistEntriesOnly(SharedPreferences prefs) async {
@@ -1509,7 +1530,6 @@ class MyTrackingProvider extends ChangeNotifier {
     SharedPreferences prefs, {
     required bool onboardingDone,
     required bool hasCompletedSetup,
-    bool clearWidgetTransientState = false,
     bool clearLegacyConfig = false,
   }) async {
     await _persistProductsOnly(prefs);
@@ -1521,12 +1541,6 @@ class MyTrackingProvider extends ChangeNotifier {
     await prefs.setString(_keyCurrency, _currency.name);
     await prefs.setBool(_keyOnboardingDone, onboardingDone);
     await prefs.setBool(_keyHasCompletedSetup, hasCompletedSetup);
-
-    if (clearWidgetTransientState) {
-      await _removePendingWidgetEntries(prefs);
-      await prefs.remove(_keyWidgetSnapshot);
-      await prefs.remove(_keyWidgetProductSnapshots);
-    }
 
     if (clearLegacyConfig) {
       await prefs.remove(_keyConfigLegacy);

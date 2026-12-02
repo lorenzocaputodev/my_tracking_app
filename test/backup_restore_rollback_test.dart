@@ -77,4 +77,72 @@ void main() {
 
     provider.dispose();
   });
+
+  // --- Voci del widget in sospeso ---
+
+  const pendingKey = 'flutter.widget_pending_entry_v2_w1';
+  final pendingValue = jsonEncode(<String, dynamic>{
+    'id': 'w1',
+    'timestamp': '2026-09-20T10:00:00.000Z',
+    'costDeducted': 0.25,
+    'minutesLost': 11,
+    'productId': 'vecchio',
+    'deductStock': true,
+  });
+
+  Future<(MyTrackingProvider, _DroppingEntriesStore, String)>
+      prepareWithPending() async {
+    SharedPreferences.setMockInitialValues(_state('nuovo', 'Dal backup', 3));
+    final source = MyTrackingProvider();
+    await source.init();
+    final csv = await source.exportFullBackupCsv();
+    source.dispose();
+
+    final initial = _state('vecchio', 'Attuale', 2);
+    SharedPreferences.setMockInitialValues(initial);
+    final store = _DroppingEntriesStore.withData({
+      for (final e in initial.entries) 'flutter.${e.key}': e.value,
+    });
+    SharedPreferencesStorePlatform.instance = store;
+    final provider = MyTrackingProvider();
+    await provider.init();
+    await store.setValue('String', pendingKey, pendingValue);
+    return (provider, store, csv);
+  }
+
+  test('se il ripristino fallisce le voci del widget in sospeso restano',
+      () async {
+    final (provider, store, csv) = await prepareWithPending();
+
+    store.dropEntries = true;
+    await expectLater(
+      provider.restoreBackup(provider.readBackupCsv(csv)),
+      throwsA(isA<BackupRestoreException>()),
+    );
+    store.dropEntries = false;
+
+    final stored = await store.getAll();
+    expect(stored[pendingKey], pendingValue);
+
+    await provider.drainOnResume();
+    expect(provider.entries.map((e) => e.id), contains('w1'));
+    expect(provider.entries, hasLength(3));
+    expect(provider.activeProduct.packRemaining, 19);
+
+    provider.dispose();
+  });
+
+  test('se il ripristino riesce le voci del widget in sospeso spariscono',
+      () async {
+    final (provider, store, csv) = await prepareWithPending();
+
+    await provider.restoreBackup(provider.readBackupCsv(csv));
+
+    final stored = await store.getAll();
+    expect(stored.containsKey(pendingKey), isFalse);
+    expect(provider.products.map((p) => p.id), ['nuovo']);
+    expect(provider.entries, hasLength(3));
+
+    provider.dispose();
+  });
 }
