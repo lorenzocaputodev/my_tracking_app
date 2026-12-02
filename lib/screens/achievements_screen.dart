@@ -10,10 +10,18 @@ import '../theme/theme_context.dart';
 import '../utils/app_clock.dart';
 import '../utils/app_formatters.dart';
 import '../utils/calendar_days.dart';
+import '../widgets/pill_selector.dart';
 import '../l10n/l10n.dart';
 
-class AchievementsScreen extends StatelessWidget {
+class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
+
+  @override
+  State<AchievementsScreen> createState() => _AchievementsScreenState();
+}
+
+class _AchievementsScreenState extends State<AchievementsScreen> {
+  String? _planProductId;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +35,12 @@ class AchievementsScreen extends StatelessWidget {
           final unlocked = provider.unlockedAchievements;
           final locked =
               all.where((achievement) => !achievement.isUnlocked).toList();
+          final activeProducts = provider.activeProducts;
+          final planProductId = activeProducts.any(
+            (product) => product.id == _planProductId,
+          )
+              ? _planProductId!
+              : provider.activeProduct.id;
 
           return ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -37,7 +51,25 @@ class AchievementsScreen extends StatelessWidget {
                 color: turquoise,
               ),
               const SizedBox(height: 16),
-              _ReductionCard(provider: provider, color: turquoise),
+              if (activeProducts.length > 1) ...[
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: PillSelector<String>(
+                    value: planProductId,
+                    onChanged: (id) => setState(() => _planProductId = id),
+                    options: {
+                      for (final product in activeProducts)
+                        product.id: product.name,
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              _ReductionCard(
+                provider: provider,
+                productId: planProductId,
+                color: turquoise,
+              ),
               const SizedBox(height: 24),
               _SectionTitle(
                 label: context.l10n.unlockedSection,
@@ -135,13 +167,18 @@ class _ProgressBanner extends StatelessWidget {
 
 class _ReductionCard extends StatelessWidget {
   final MyTrackingProvider provider;
+  final String productId;
   final Color color;
 
-  const _ReductionCard({required this.provider, required this.color});
+  const _ReductionCard({
+    required this.provider,
+    required this.productId,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final plan = provider.activeProductReductionPlan;
+    final plan = provider.reductionPlanForProduct(productId);
 
     if (plan == null) {
       return OutlinedButton.icon(
@@ -149,7 +186,7 @@ class _ReductionCard extends StatelessWidget {
           context,
           provider,
           color,
-          productId: provider.activeProduct.id,
+          productId: productId,
         ),
         icon: Icon(Icons.trending_down_rounded, color: color),
         label: Text(
