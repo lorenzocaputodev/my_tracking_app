@@ -352,6 +352,7 @@
   "planOnTrackMessage": "You're on track with your plan.",
   "planBehindMessage": "You're above this week's target.",
   "planActiveMessage": "Plan active for this product.",
+  "planSavings": "Saved since the plan started: {amount}",
   "edit": "Edit",
   "deletePlanTitle": "Delete plan",
   "deletePlanBody": "Do you want to delete the reduction plan?",

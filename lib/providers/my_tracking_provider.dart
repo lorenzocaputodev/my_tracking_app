@@ -1021,6 +1021,22 @@ class MyTrackingProvider extends ChangeNotifier {
     );
   }
 
+  double? reductionPlanSavings(String productId) {
+    final plan = reductionPlanForProduct(productId);
+    if (plan == null) return null;
+    final idx = _products.indexWhere((p) => p.id == productId);
+    if (idx == -1) return null;
+    final unitCost = _products[idx].unitCost;
+    if (unitCost <= 0) return null;
+    final start = dateOnly(plan.startDate);
+    final end = addDays(dateOnly(appNow()), -1);
+    if (end.isBefore(start)) return null;
+    final days = daysBetween(start, end) + 1;
+    final used =
+        entriesForRange(productId: productId, start: start, end: end).length;
+    return (plan.startAverage * days - used) * unitCost;
+  }
+
   List<SmokeEntry> entriesForRange({
     String? productId,
     DateTime? start,

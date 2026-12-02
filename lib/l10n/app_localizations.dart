@@ -2210,6 +2210,12 @@ abstract class AppLocalizations {
   /// **'Piano attivo su questo prodotto.'**
   String get planActiveMessage;
 
+  /// No description provided for @planSavings.
+  ///
+  /// In it, this message translates to:
+  /// **'Risparmiato dall\'inizio del piano: {amount}'**
+  String planSavings(String amount);
+
   /// No description provided for @edit.
   ///
   /// In it, this message translates to:

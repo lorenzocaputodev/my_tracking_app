@@ -1277,6 +1277,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planActiveMessage => 'Plan active for this product.';
 
   @override
+  String planSavings(String amount) {
+    return 'Saved since the plan started: $amount';
+  }
+
+  @override
   String get edit => 'Edit';
 
   @override

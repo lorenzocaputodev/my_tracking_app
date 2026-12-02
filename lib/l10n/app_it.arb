@@ -793,6 +793,14 @@
   "planOnTrackMessage": "Sei in linea con il piano attivo.",
   "planBehindMessage": "Sei sopra il target settimanale previsto.",
   "planActiveMessage": "Piano attivo su questo prodotto.",
+  "planSavings": "Risparmiato dall'inizio del piano: {amount}",
+  "@planSavings": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "edit": "Modifica",
   "deletePlanTitle": "Elimina piano",
   "deletePlanBody": "Vuoi eliminare il piano di riduzione?",

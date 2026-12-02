@@ -99,7 +99,8 @@ class _ProgressBanner extends StatelessWidget {
             children: [
               Text(
                 context.l10n.badgeProgress(unlocked, total),
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                   color: color,
@@ -107,7 +108,8 @@ class _ProgressBanner extends StatelessWidget {
               ),
               Text(
                 '${(pct * 100).round()}%',
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: context.colors.textMuted,
@@ -152,7 +154,10 @@ class _ReductionCard extends StatelessWidget {
         icon: Icon(Icons.trending_down_rounded, color: color),
         label: Text(
           context.l10n.setReductionPlan,
-          style: TextStyle(fontFamily: AppFonts.sans, fontWeight: FontWeight.w700, color: color),
+          style: TextStyle(
+              fontFamily: AppFonts.sans,
+              fontWeight: FontWeight.w700,
+              color: color),
         ),
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: color.withValues(alpha: 0.4)),
@@ -187,6 +192,8 @@ class _ReductionCard extends StatelessWidget {
         ),
       null => (context.l10n.planStatusActive, color),
     };
+    final savings = provider.reductionPlanSavings(plan.productId);
+    final savingsColor = context.stats.cost;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -199,7 +206,8 @@ class _ReductionCard extends StatelessWidget {
             children: [
               Text(
                 context.l10n.reductionPlanSection,
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: color,
@@ -212,7 +220,8 @@ class _ReductionCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             context.l10n.productLabel(productName),
-            style: const TextStyle(fontFamily: AppFonts.sans,
+            style: const TextStyle(
+              fontFamily: AppFonts.sans,
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
@@ -265,13 +274,17 @@ class _ReductionCard extends StatelessWidget {
             children: [
               Text(
                 context.l10n.planWeek(plan.currentWeekNumber, plan.totalWeeks),
-                style: const TextStyle(fontFamily: AppFonts.sans, fontSize: 12, color: Colors.grey),
+                style: const TextStyle(
+                    fontFamily: AppFonts.sans,
+                    fontSize: 12,
+                    color: Colors.grey),
               ),
               Text(
                 plan.isCompleted
                     ? context.l10n.planCompleted
                     : context.l10n.daysRemaining(plan.daysRemaining),
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: plan.isCompleted ? context.stats.positive : color,
@@ -311,7 +324,8 @@ class _ReductionCard extends StatelessWidget {
                         context.l10n.planBehindMessage,
                       null => context.l10n.planActiveMessage,
                     },
-                    style: TextStyle(fontFamily: AppFonts.sans,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: statusColor,
@@ -321,6 +335,33 @@ class _ReductionCard extends StatelessWidget {
               ],
             ),
           ),
+          if (savings != null && savings >= 0.005) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: savingsColor.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.savings_rounded, size: 16, color: savingsColor),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      context.l10n.planSavings(formatMoney(savings)),
+                      style: TextStyle(
+                        fontFamily: AppFonts.sans,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: savingsColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           Row(
             children: [
@@ -335,7 +376,8 @@ class _ReductionCard extends StatelessWidget {
                   style: _outlinedButtonStyle(color),
                   child: Text(
                     context.l10n.edit,
-                    style: const TextStyle(fontFamily: AppFonts.sans,
+                    style: const TextStyle(
+                      fontFamily: AppFonts.sans,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
@@ -349,7 +391,8 @@ class _ReductionCard extends StatelessWidget {
                 style: _outlinedButtonStyle(context.stats.danger),
                 child: Text(
                   context.l10n.delete,
-                  style: TextStyle(fontFamily: AppFonts.sans,
+                  style: TextStyle(
+                    fontFamily: AppFonts.sans,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: context.stats.danger,
@@ -380,11 +423,14 @@ class _ReductionCard extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Text(
           context.l10n.deletePlanTitle,
-          style: const TextStyle(fontFamily: AppFonts.sans, fontWeight: FontWeight.w800),
+          style: const TextStyle(
+              fontFamily: AppFonts.sans, fontWeight: FontWeight.w800),
         ),
         content: Text(
           context.l10n.deletePlanBody,
-          style: const TextStyle(fontFamily: AppFonts.sans, ),
+          style: const TextStyle(
+            fontFamily: AppFonts.sans,
+          ),
         ),
         actions: [
           TextButton(
@@ -482,7 +528,8 @@ class _BadgeCard extends StatelessWidget {
                 : color.withValues(alpha: isDark ? 0.12 : 0.08),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: locked ? Colors.transparent : color.withValues(alpha: 0.25),
+              color:
+                  locked ? Colors.transparent : color.withValues(alpha: 0.25),
             ),
           ),
           child: Column(
@@ -524,7 +571,8 @@ class _BadgeCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: locked
@@ -537,7 +585,8 @@ class _BadgeCard extends StatelessWidget {
                 Text(
                   DateFormat.MMMd(l10n.localeName)
                       .format(achievement.unlockedAt!),
-                  style: TextStyle(fontFamily: AppFonts.sans,
+                  style: TextStyle(
+                    fontFamily: AppFonts.sans,
                     fontSize: 9,
                     fontWeight: FontWeight.w600,
                     color: color,
@@ -572,7 +621,8 @@ class _BadgeCard extends StatelessWidget {
               Text(
                 context.l10n.achievementTitle(achievement.id),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontFamily: AppFonts.sans,
+                style: const TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
                   height: 1.1,
@@ -582,7 +632,8 @@ class _BadgeCard extends StatelessWidget {
               Text(
                 context.l10n.achievementDescription(achievement.id),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 13,
                   color: context.colors.textMuted,
                   height: 1.35,
@@ -597,7 +648,8 @@ class _BadgeCard extends StatelessWidget {
                       )
                     : context.l10n.notUnlockedYet,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: AppFonts.sans,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: !locked && achievement.unlockedAt != null
@@ -612,7 +664,8 @@ class _BadgeCard extends StatelessWidget {
                   onPressed: () => Navigator.pop(ctx),
                   child: Text(
                     context.l10n.close,
-                    style: TextStyle(fontFamily: AppFonts.sans,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
                       fontWeight: FontWeight.w700,
                       color: color,
                     ),
@@ -639,8 +692,8 @@ void _showPlanSheet(
       provider.productNameById(productId) ?? context.l10n.product;
   final currentAverage = provider.recentDailyAverage(productId);
   final existingPlan = provider.reductionPlanForProduct(productId);
-  final baseline = existingPlan?.startAverage ??
-      (currentAverage > 0 ? currentAverage : 1.0);
+  final baseline =
+      existingPlan?.startAverage ?? (currentAverage > 0 ? currentAverage : 1.0);
   final maxSlider = (baseline * 1.1).clamp(1.0, 40.0);
   double target =
       (existingPlan?.targetPerDay ?? currentAverage / 2).clamp(0.0, maxSlider);
@@ -685,7 +738,8 @@ void _showPlanSheet(
               const SizedBox(height: 6),
               Text(
                 context.l10n.productLabel(productName),
-                style: const TextStyle(fontFamily: AppFonts.sans,
+                style: const TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -694,12 +748,16 @@ void _showPlanSheet(
                 context.l10n.average14Days(
                   formatDecimal(currentAverage, decimals: 1),
                 ),
-                style: const TextStyle(fontFamily: AppFonts.sans, fontSize: 13, color: Colors.grey),
+                style: const TextStyle(
+                    fontFamily: AppFonts.sans,
+                    fontSize: 13,
+                    color: Colors.grey),
               ),
               const SizedBox(height: 24),
               Text(
                 context.l10n.finalGoalValue(formatDecimal(target, decimals: 1)),
-                style: const TextStyle(fontFamily: AppFonts.sans,
+                style: const TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -717,7 +775,8 @@ void _showPlanSheet(
               const SizedBox(height: 12),
               Text(
                 context.l10n.planDuration(weeks),
-                style: const TextStyle(fontFamily: AppFonts.sans,
+                style: const TextStyle(
+                  fontFamily: AppFonts.sans,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -749,7 +808,10 @@ void _showPlanSheet(
                           formatDecimal(baseline - target, decimals: 1),
                           weeks,
                         ),
-                        style: TextStyle(fontFamily: AppFonts.sans, fontSize: 12, color: color),
+                        style: TextStyle(
+                            fontFamily: AppFonts.sans,
+                            fontSize: 12,
+                            color: color),
                       ),
                     ),
                   ],
@@ -778,7 +840,8 @@ void _showPlanSheet(
                     existingPlan != null
                         ? context.l10n.updatePlan
                         : context.l10n.setPlan,
-                    style: TextStyle(fontFamily: AppFonts.sans,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: context.colors.onAction,
@@ -813,7 +876,8 @@ class _SectionTitle extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontFamily: AppFonts.sans,
+          style: TextStyle(
+            fontFamily: AppFonts.sans,
             fontSize: 11,
             fontWeight: FontWeight.w800,
             color: color,
@@ -829,7 +893,8 @@ class _SectionTitle extends StatelessWidget {
           ),
           child: Text(
             '$count',
-            style: TextStyle(fontFamily: AppFonts.sans,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
               fontSize: 10,
               fontWeight: FontWeight.w800,
               color: color,
@@ -857,7 +922,8 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontFamily: AppFonts.sans,
+        style: TextStyle(
+          fontFamily: AppFonts.sans,
           fontSize: 10,
           fontWeight: FontWeight.w800,
           color: color,
@@ -896,7 +962,8 @@ class _PlanStat extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(fontFamily: AppFonts.sans,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: context.colors.textMuted,
@@ -905,7 +972,8 @@ class _PlanStat extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value,
-            style: TextStyle(fontFamily: AppFonts.sans,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: accent,
@@ -913,7 +981,8 @@ class _PlanStat extends StatelessWidget {
           ),
           Text(
             unit,
-            style: TextStyle(fontFamily: AppFonts.sans,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: context.colors.textMuted,
@@ -939,7 +1008,8 @@ class _EmptyHint extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: TextStyle(fontFamily: AppFonts.sans,
+        style: TextStyle(
+          fontFamily: AppFonts.sans,
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: context.colors.textMuted,
