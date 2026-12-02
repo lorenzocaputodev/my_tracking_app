@@ -62,13 +62,71 @@ List<Widget> reminderRows(BuildContext context) {
     );
   }
 
+  Future<void> setQuietEnabled(bool value) async {
+    await provider.updateGlobalReminderSettings(
+      provider.globalReminderSettings.copyWith(quietEnabled: value),
+    );
+  }
+
+  Future<void> pickQuietTime({required bool start}) async {
+    final current = provider.globalReminderSettings;
+    final minutes = start ? current.quietStartMinutes : current.quietEndMinutes;
+    final messenger = ScaffoldMessenger.of(context);
+    final warning = context.stats.warning;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+      helpText: start ? l10n.quietFrom : l10n.quietUntil,
+      confirmText: l10n.confirm,
+      cancelText: l10n.cancel,
+    );
+    if (picked == null) return;
+    final value = picked.hour * 60 + picked.minute;
+    if (value == minutes) return;
+    final other = start ? current.quietEndMinutes : current.quietStartMinutes;
+    if (value == other) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.quietSameTimes),
+          backgroundColor: warning,
+        ),
+      );
+      return;
+    }
+    await provider.updateGlobalReminderSettings(
+      start
+          ? current.copyWith(quietStartMinutes: value)
+          : current.copyWith(quietEndMinutes: value),
+    );
+  }
+
+  Widget valueLabel(String text) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            text,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: context.accent,
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: colors.textFaint),
+        ],
+      );
+
+  String timeLabel(int minutes) =>
+      MaterialLocalizations.of(context).formatTimeOfDay(
+        TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+      );
+
   return [
     SettingsRow(
       icon: Icons.notifications_rounded,
       title: l10n.reminders,
-      subtitle: supported
-          ? l10n.remindersSubtitle
-          : l10n.androidOnly,
+      subtitle: supported ? l10n.remindersSubtitle : l10n.androidOnly,
       enabled: supported,
       trailing: Switch(
         value: supported && reminders.enabled,
@@ -80,21 +138,33 @@ List<Widget> reminderRows(BuildContext context) {
         icon: Icons.schedule_rounded,
         title: l10n.frequency,
         onTap: pickInterval,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.every(_intervalLabel(l10n, reminders.intervalMinutes)),
-              style: TextStyle(
-                fontFamily: AppFonts.sans,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: context.accent,
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: colors.textFaint),
-          ],
+        trailing: valueLabel(
+          l10n.every(_intervalLabel(l10n, reminders.intervalMinutes)),
         ),
       ),
+    if (supported && reminders.enabled)
+      SettingsRow(
+        icon: Icons.bedtime_rounded,
+        title: l10n.quietHours,
+        subtitle: l10n.quietHoursSubtitle,
+        trailing: Switch(
+          value: reminders.quietEnabled,
+          onChanged: setQuietEnabled,
+        ),
+      ),
+    if (supported && reminders.enabled && reminders.quietEnabled) ...[
+      SettingsRow(
+        icon: Icons.nightlight_round,
+        title: l10n.quietFrom,
+        onTap: () => pickQuietTime(start: true),
+        trailing: valueLabel(timeLabel(reminders.quietStartMinutes)),
+      ),
+      SettingsRow(
+        icon: Icons.wb_sunny_rounded,
+        title: l10n.quietUntil,
+        onTap: () => pickQuietTime(start: false),
+        trailing: valueLabel(timeLabel(reminders.quietEndMinutes)),
+      ),
+    ],
   ];
 }

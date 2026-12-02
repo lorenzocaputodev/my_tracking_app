@@ -386,6 +386,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get frequency => 'Frequenza';
 
   @override
+  String get quietHours => 'Silenzio notturno';
+
+  @override
+  String get quietHoursSubtitle => 'Nessun promemoria in questa fascia';
+
+  @override
+  String get quietFrom => 'Dalle';
+
+  @override
+  String get quietUntil => 'Alle';
+
+  @override
+  String get quietSameTimes =>
+      'L\'inizio e la fine devono essere orari diversi.';
+
+  @override
   String every(String interval) {
     return 'Ogni $interval';
   }

@@ -321,9 +321,10 @@ productId,startAverage,targetPerDay,totalWeeks,startDate
 
     test('un intervallo del promemoria fuori misura viene limitato', () {
       final csv = AppBackupCsv.encode(sample()).replaceFirst(
-        'enabled,intervalMinutes\nfalse,120',
-        'enabled,intervalMinutes\ntrue,0',
+        'quietEndMinutes\nfalse,120,',
+        'quietEndMinutes\ntrue,0,',
       );
+      expect(csv, contains('quietEndMinutes\ntrue,0,'));
       final reminder = AppBackupCsv.decode(csv).globalReminderSettings;
       expect(reminder.enabled, isTrue);
       expect(reminder.intervalMinutes, 30);

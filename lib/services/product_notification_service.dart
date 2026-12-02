@@ -56,7 +56,11 @@ class ProductNotificationService {
 
   static const _statusBarIcon = '@drawable/ic_stat_logo';
 
-  static bool get isSupported => !kIsWeb && Platform.isAndroid;
+  @visibleForTesting
+  static bool? debugSupportedOverride;
+
+  static bool get isSupported =>
+      debugSupportedOverride ?? (!kIsWeb && Platform.isAndroid);
 
   static Future<void>? _initializing;
 
@@ -177,7 +181,7 @@ class ProductNotificationService {
       return;
     }
 
-    final fingerprint = 'on:${settings.intervalMinutes}';
+    final fingerprint = settings.scheduleFingerprint;
     final storedFingerprint = prefs.getString(_globalReminderFingerprintKey);
     var nextAtMs = prefs.getInt(_globalReminderNextAtKey);
     final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -193,11 +197,7 @@ class ProductNotificationService {
 
     if (!needsSchedule) return;
 
-    await _scheduleGlobalReminder(
-      settings,
-      prefs: prefs,
-      delay: Duration(minutes: settings.intervalMinutes),
-    );
+    await _scheduleGlobalReminder(settings, prefs: prefs);
   }
 
   static Future<void> _handleGlobalReminderTask() async {
@@ -205,7 +205,16 @@ class ProductNotificationService {
     final settings = _loadGlobalReminderSettings(prefs);
     if (!settings.enabled) return;
 
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final now = DateTime.now();
+    final nowMs = now.millisecondsSinceEpoch;
+    if (settings.isQuietAt(now)) {
+      await _scheduleGlobalReminder(
+        settings,
+        prefs: prefs,
+        at: settings.quietEndAfter(now),
+      );
+      return;
+    }
     final lastShownMs = prefs.getInt(_globalReminderLastShownKey) ?? 0;
     try {
       if (nowMs - lastShownMs > _duplicateGuardMs) {
@@ -229,26 +238,25 @@ class ProductNotificationService {
         await prefs.setInt(_globalReminderLastShownKey, nowMs);
       }
     } finally {
-      await _scheduleGlobalReminder(
-        settings,
-        prefs: prefs,
-        delay: Duration(minutes: settings.intervalMinutes),
-      );
+      await _scheduleGlobalReminder(settings, prefs: prefs);
     }
   }
 
   static Future<void> _scheduleGlobalReminder(
     AppReminderSettings settings, {
     required SharedPreferences prefs,
-    required Duration delay,
+    DateTime? at,
   }) async {
+    final now = DateTime.now();
+    final next = at ?? settings.nextReminderAfter(now);
+    final delay = next.isAfter(now) ? next.difference(now) : Duration.zero;
     await prefs.setString(
       _globalReminderFingerprintKey,
-      'on:${settings.intervalMinutes}',
+      settings.scheduleFingerprint,
     );
     await prefs.setInt(
       _globalReminderNextAtKey,
-      DateTime.now().add(delay).millisecondsSinceEpoch,
+      next.millisecondsSinceEpoch,
     );
     await Workmanager().registerOneOffTask(
       _globalReminderWorkName,

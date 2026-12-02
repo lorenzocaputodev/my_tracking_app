@@ -215,6 +215,11 @@
   "remindersSubtitle": "Ti ricorda di registrare",
   "androidOnly": "Disponibile solo su Android",
   "frequency": "Frequenza",
+  "quietHours": "Silenzio notturno",
+  "quietHoursSubtitle": "Nessun promemoria in questa fascia",
+  "quietFrom": "Dalle",
+  "quietUntil": "Alle",
+  "quietSameTimes": "L'inizio e la fine devono essere orari diversi.",
   "every": "Ogni {interval}",
   "@every": {
     "placeholders": {

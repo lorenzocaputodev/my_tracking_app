@@ -385,6 +385,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frequency => 'Frequency';
 
   @override
+  String get quietHours => 'Quiet hours';
+
+  @override
+  String get quietHoursSubtitle => 'No reminders during these hours';
+
+  @override
+  String get quietFrom => 'From';
+
+  @override
+  String get quietUntil => 'Until';
+
+  @override
+  String get quietSameTimes => 'Start and end must be different times.';
+
+  @override
   String every(String interval) {
     return 'Every $interval';
   }

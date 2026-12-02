@@ -746,6 +746,36 @@ abstract class AppLocalizations {
   /// **'Frequenza'**
   String get frequency;
 
+  /// No description provided for @quietHours.
+  ///
+  /// In it, this message translates to:
+  /// **'Silenzio notturno'**
+  String get quietHours;
+
+  /// No description provided for @quietHoursSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun promemoria in questa fascia'**
+  String get quietHoursSubtitle;
+
+  /// No description provided for @quietFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalle'**
+  String get quietFrom;
+
+  /// No description provided for @quietUntil.
+  ///
+  /// In it, this message translates to:
+  /// **'Alle'**
+  String get quietUntil;
+
+  /// No description provided for @quietSameTimes.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'inizio e la fine devono essere orari diversi.'**
+  String get quietSameTimes;
+
   /// No description provided for @every.
   ///
   /// In it, this message translates to:

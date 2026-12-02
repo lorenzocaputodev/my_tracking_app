@@ -38,7 +38,7 @@ class AppBackupData {
 }
 
 class AppBackupCsv {
-  static const String backupVersion = '6';
+  static const String backupVersion = '7';
   static const String backupMarker = '__MY_TRACKING_APP_BACKUP__';
   static const String sectionMarker = '__SECTION__';
 
@@ -72,11 +72,22 @@ class AppBackupCsv {
 
     buffer
       ..writeln(_encodeRow(<String>[sectionMarker, globalReminderSection]))
-      ..writeln(_encodeRow(<String>['enabled', 'intervalMinutes']))
+      ..writeln(
+        _encodeRow(<String>[
+          'enabled',
+          'intervalMinutes',
+          'quietEnabled',
+          'quietStartMinutes',
+          'quietEndMinutes',
+        ]),
+      )
       ..writeln(
         _encodeRow(<String>[
           data.globalReminderSettings.enabled ? 'true' : 'false',
           '${data.globalReminderSettings.intervalMinutes}',
+          data.globalReminderSettings.quietEnabled ? 'true' : 'false',
+          '${data.globalReminderSettings.quietStartMinutes}',
+          '${data.globalReminderSettings.quietEndMinutes}',
         ]),
       );
 
@@ -570,10 +581,22 @@ class AppBackupCsv {
         L10n.current.backupSectionReminder,
       );
       if (sectionRows.length >= 2 && sectionRows[1].isNotEmpty) {
+        final header = sectionRows.first;
         final row = sectionRows[1];
+        String? cell(String name) {
+          final index = header.indexOf(name);
+          return index != -1 && index < row.length ? row[index] : null;
+        }
+
+        final quietEnabled = cell('quietEnabled');
         return AppReminderSettings.fromJson(<String, dynamic>{
           'enabled': row.isNotEmpty && _parseBool(row[0]),
           'intervalMinutes': row.length > 1 ? int.tryParse(row[1]) : null,
+          'quietEnabled': quietEnabled == null || quietEnabled.trim().isEmpty
+              ? null
+              : _parseBool(quietEnabled),
+          'quietStartMinutes': int.tryParse(cell('quietStartMinutes') ?? ''),
+          'quietEndMinutes': int.tryParse(cell('quietEndMinutes') ?? ''),
         });
       }
       return AppReminderSettings.defaults;
