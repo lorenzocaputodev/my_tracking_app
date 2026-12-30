@@ -1277,6 +1277,7 @@ class MyTrackingProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.reload();
 
+    final productIds = _products.map((product) => product.id).toSet();
     final data = AppBackupData(
       backupVersion: AppBackupCsv.backupVersion,
       exportedAt: appNow().toUtc(),
@@ -1288,7 +1289,9 @@ class MyTrackingProvider extends ChangeNotifier {
       hasCompletedSetup: prefs.getBool(_keyHasCompletedSetup) ?? false,
       globalReminderSettings: _globalReminderSettings,
       products: List<TrackedProduct>.from(_products),
-      entries: List<SmokeEntry>.from(_entries)
+      entries: _entries
+          .where((entry) => productIds.contains(entry.productId))
+          .toList()
         ..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
       achievements: List<Achievement>.from(allAchievements),
       reductionPlans: List<ReductionPlan>.from(_reductionPlans.values),

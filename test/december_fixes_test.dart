@@ -396,4 +396,25 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     provider.dispose();
   });
+
+  // --- Backup con un prodotto illeggibile ---
+
+  test('le voci di un prodotto illeggibile non rovinano il backup', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'tracked_products_v1': jsonEncode([
+        _product(),
+        <String, dynamic>{'id': 'rotto', 'name': 7},
+      ]),
+      'active_product_id': 'p1',
+      'smoke_entries': [
+        ..._entries({today: 2}),
+        ..._entries({today: 3}, productId: 'rotto'),
+      ],
+    });
+    final provider = MyTrackingProvider();
+    await provider.init();
+    final data = provider.readBackupCsv(await provider.exportFullBackupCsv());
+    expect(data.entries, hasLength(2));
+    provider.dispose();
+  });
 }
