@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -844,12 +846,13 @@ class MyTrackingProvider extends ChangeNotifier {
         }
         final existing = _reductionPlans[boundProductId];
         final recentAverage = recentDailyAverage(boundProductId);
+        final baseline = startAverage ??
+            existing?.startAverage ??
+            (recentAverage > 0 ? recentAverage : 1.0);
         _reductionPlans[boundProductId] = ReductionPlan(
           productId: boundProductId,
-          startAverage: startAverage ??
-              existing?.startAverage ??
-              (recentAverage > 0 ? recentAverage : 1.0),
-          targetPerDay: targetPerDay,
+          startAverage: baseline,
+          targetPerDay: math.min(targetPerDay, baseline),
           totalWeeks: totalWeeks,
           startDate: existing?.startDate ?? appNow(),
         );

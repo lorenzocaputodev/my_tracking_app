@@ -745,9 +745,8 @@ void _showPlanSheet(
           : _suggestedBaseline(provider, productId));
   if (!measuredBaseline) baseline = baseline.roundToDouble().clamp(1.0, 100.0);
   final maxBaseline = baseline > 60 ? 100.0 : 60.0;
-  double maxTarget() => (baseline * 1.1).clamp(1.0, 110.0);
   double target =
-      (existingPlan?.targetPerDay ?? baseline / 2).clamp(0.0, maxTarget());
+      (existingPlan?.targetPerDay ?? baseline / 2).clamp(0.0, baseline);
   var targetChosen = existingPlan != null;
   int weeks = existingPlan?.totalWeeks ?? 8;
 
@@ -829,7 +828,7 @@ void _showPlanSheet(
                     onChanged: (value) => setState(() {
                       baseline = value.roundToDouble();
                       if (!targetChosen) target = baseline / 2;
-                      target = target.clamp(0.0, maxTarget());
+                      target = target.clamp(0.0, baseline);
                     }),
                   ),
                   const SizedBox(height: 12),
@@ -846,8 +845,9 @@ void _showPlanSheet(
                 Slider(
                   value: target,
                   min: 0,
-                  max: maxTarget(),
-                  divisions: (maxTarget() * 2).round().clamp(2, 220),
+                  max: baseline,
+                  divisions:
+                      (baseline / (baseline < 2 ? 0.1 : 0.5)).round().clamp(2, 200),
                   activeColor: color,
                   inactiveColor: color.withValues(alpha: 0.15),
                   onChanged: (value) => setState(() {

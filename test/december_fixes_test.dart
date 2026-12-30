@@ -308,6 +308,48 @@ void main() {
     provider.dispose();
   });
 
+  // --- Obiettivo del piano ---
+
+  testWidgets('con un uso basso l obiettivo non supera la media', (
+    tester,
+  ) async {
+    final provider = (await tester.runAsync(
+      () => _provider(
+        entries: _entries({
+          DateTime(2026, 11, 20): 1,
+          DateTime(2026, 11, 27): 2,
+          DateTime(2026, 12, 5): 2,
+        }),
+      ),
+    ))!;
+    final average = provider.recentDailyAverage('p1');
+    expect(average, closeTo(4 / 14, 1e-9));
+    await _pump(tester, provider, const AchievementsScreen(), scroll: false);
+    await tester.scrollUntilVisible(
+      find.text('Imposta piano di riduzione'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Imposta piano di riduzione'));
+    await tester.pumpAndSettle();
+    final goal = tester.widget<Slider>(find.byType(Slider).first);
+    expect(goal.max, average);
+    expect(goal.divisions, 3);
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
+
+  test('un obiettivo sopra la media viene riportato alla media', () async {
+    final provider = await _provider(
+      entries: _entries(
+        _daily(DateTime(2026, 12, 1), DateTime(2026, 12, 9), 3),
+      ),
+    );
+    await provider.setReductionPlan(targetPerDay: 5, totalWeeks: 8);
+    expect(provider.reductionPlanForProduct('p1')!.targetPerDay, 3);
+    provider.dispose();
+  });
+
   // --- Settimana a cavallo di due mesi ---
 
   testWidgets('dentro un mese la settimana mostra solo i giorni del mese', (
