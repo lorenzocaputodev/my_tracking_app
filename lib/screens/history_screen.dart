@@ -121,7 +121,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(now.year - 5),
-      lastDate: DateTime(now.year + 1),
+      lastDate: dateOnly(now),
       initialDateRange: initialRange,
       helpText: context.l10n.selectRange,
       saveText: context.l10n.confirm,
@@ -423,8 +423,11 @@ class _StatsPanelState extends State<_StatsPanel> {
       0,
       (sum, entry) => sum + entry.costDeducted,
     );
-    final dayCount =
-        daysBetween(widget.selectedRange.start, widget.selectedRange.end) + 1;
+    final dayCount = widget.provider.trackedDaysInRange(
+      productId: widget.selectedProductId,
+      start: widget.selectedRange.start,
+      end: widget.selectedRange.end,
+    );
     final periodAverage = widget.provider.averageDailyCountForRange(
       productId: widget.selectedProductId,
       start: widget.selectedRange.start,

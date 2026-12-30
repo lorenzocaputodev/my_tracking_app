@@ -271,8 +271,9 @@ class MyTrackingProvider extends ChangeNotifier {
 
   // --- Statistiche per prodotto ---
 
-  DateTime? _firstDayForProduct(String productId) {
-    final list = entriesForProduct(productId);
+  DateTime? _firstTrackedDay(String? productId) {
+    final list =
+        productId == null ? visibleEntries : entriesForProduct(productId);
     if (list.isEmpty) return null;
     return list
         .map((e) => dateOnly(e.timestamp))
@@ -280,7 +281,7 @@ class MyTrackingProvider extends ChangeNotifier {
   }
 
   double recentDailyAverage(String productId, {int days = 14}) {
-    final first = _firstDayForProduct(productId);
+    final first = _firstTrackedDay(productId);
     if (first == null) return 0;
     final today = dateOnly(appNow());
     if (!first.isBefore(today)) {
@@ -821,7 +822,7 @@ class MyTrackingProvider extends ChangeNotifier {
   // --- Piano di riduzione ---
 
   bool hasMeasuredPlanBaseline(String productId) {
-    final first = _firstDayForProduct(productId);
+    final first = _firstTrackedDay(productId);
     if (first == null) return false;
     final plan = _reductionPlans[productId];
     if (plan != null) return first.isBefore(dateOnly(plan.startDate));
@@ -1089,16 +1090,31 @@ class MyTrackingProvider extends ChangeNotifier {
     required DateTime start,
     required DateTime end,
   }) {
-    final startDay = dateOnly(start);
-    final endDay = dateOnly(end);
-    final dayCount = daysBetween(startDay, endDay) + 1;
-    if (dayCount <= 0) return 0;
+    final dayCount =
+        trackedDaysInRange(productId: productId, start: start, end: end);
+    if (dayCount == 0) return 0;
     return entriesForRange(
           productId: productId,
-          start: startDay,
-          end: endDay,
+          start: start,
+          end: end,
         ).length /
         dayCount;
+  }
+
+  int trackedDaysInRange({
+    String? productId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    final first = _firstTrackedDay(productId);
+    if (first == null) return 0;
+    final today = dateOnly(appNow());
+    final startDay = dateOnly(start);
+    final endDay = dateOnly(end);
+    final from = first.isAfter(startDay) ? first : startDay;
+    final to = today.isBefore(endDay) ? today : endDay;
+    final days = daysBetween(from, to) + 1;
+    return days < 0 ? 0 : days;
   }
 
   int countOnDayForProduct(String productId, DateTime day) {

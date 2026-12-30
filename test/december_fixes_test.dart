@@ -223,4 +223,50 @@ void main() {
     expect(provider.packRemaining, 30);
     provider.dispose();
   });
+
+  // --- Medie sui giorni tracciati ---
+
+  test('la media di 30 giorni conta solo i giorni tracciati', () async {
+    final provider = await _provider(
+      entries: _entries(_daily(DateTime(2026, 12, 1), today, 10)),
+    );
+    expect(
+      provider.averageDailyCountForRange(
+        productId: 'p1',
+        start: addDays(today, -29),
+        end: today,
+      ),
+      10,
+    );
+    expect(
+      provider.averageDailyCountForRange(
+        start: DateTime(2026, 12, 1),
+        end: DateTime(2026, 12, 31),
+      ),
+      10,
+    );
+    expect(
+      provider.averageDailyCountForRange(
+        productId: 'p1',
+        start: DateTime(2026, 10, 1),
+        end: DateTime(2026, 10, 31),
+      ),
+      0,
+    );
+    provider.dispose();
+  });
+
+  testWidgets('la media della settimana parte dalla prima registrazione', (
+    tester,
+  ) async {
+    final provider = (await tester.runAsync(
+      () => _provider(
+        entries: _entries(_daily(DateTime(2026, 12, 9), today, 6)),
+      ),
+    ))!;
+    await _pump(tester, provider, WeekBars(entries: provider.visibleEntries));
+    expect(find.text('media 6,0/giorno'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
 }

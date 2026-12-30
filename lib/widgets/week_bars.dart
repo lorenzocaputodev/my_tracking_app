@@ -37,6 +37,16 @@ class WeekBars extends StatelessWidget {
     return counts;
   }
 
+  static int trackedDays(List<SmokeEntry> entries, DateTime now) {
+    var days = 1;
+    for (final e in entries) {
+      final age = daysBetween(e.timestamp.toLocal(), now) + 1;
+      if (age >= 7) return 7;
+      if (age > days) days = age;
+    }
+    return days;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -45,7 +55,7 @@ class WeekBars extends StatelessWidget {
     final now = appNow();
     final counts = countsFor(entries, now);
     final scale = [...counts, dailyLimit, 1].reduce((a, b) => a > b ? a : b);
-    final average = counts.reduce((a, b) => a + b) / 7;
+    final average = counts.reduce((a, b) => a + b) / trackedDays(entries, now);
     final small = AppTextStyles.microCaps(colors.textFaint);
 
     Color barColor(int i) {
