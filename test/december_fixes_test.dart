@@ -10,6 +10,7 @@ import 'package:my_tracking_app/l10n/app_localizations.dart';
 import 'package:my_tracking_app/models/pack_config.dart';
 import 'package:my_tracking_app/models/reduction_plan.dart';
 import 'package:my_tracking_app/providers/my_tracking_provider.dart';
+import 'package:my_tracking_app/screens/achievements_screen.dart';
 import 'package:my_tracking_app/theme/app_theme.dart';
 import 'package:my_tracking_app/utils/app_clock.dart';
 import 'package:my_tracking_app/utils/calendar_days.dart';
@@ -67,11 +68,21 @@ Future<MyTrackingProvider> _provider({
   return provider;
 }
 
+Future<void> _settleAsync(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
 Future<void> _pump(
   WidgetTester tester,
   MyTrackingProvider provider,
-  Widget child,
-) async {
+  Widget child, {
+  bool scroll = true,
+}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
@@ -83,7 +94,9 @@ Future<void> _pump(
         locale: const Locale('it'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: SingleChildScrollView(child: child)),
+        home: scroll
+            ? Scaffold(body: SingleChildScrollView(child: child))
+            : child,
       ),
     ),
   );
@@ -121,5 +134,74 @@ void main() {
     await reloaded.init();
     expect(reloaded.reductionPlanForProduct('p1'), isNull);
     reloaded.dispose();
+  });
+
+  // --- Media di partenza del piano ---
+
+  testWidgets('il primo giorno la media di partenza la sceglie chi usa l app', (
+    tester,
+  ) async {
+    final provider = (await tester.runAsync(
+      () => _provider(entries: _entries({today: 2})),
+    ))!;
+    expect(provider.hasMeasuredPlanBaseline('p1'), isFalse);
+    await _pump(tester, provider, const AchievementsScreen(), scroll: false);
+    await tester.scrollUntilVisible(
+      find.text('Imposta piano di riduzione'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Imposta piano di riduzione'));
+    await tester.pumpAndSettle();
+    expect(find.text('Di solito: 10 unità/giorno'), findsOneWidget);
+
+    final baseline = find.byType(Slider).first;
+    tester.widget<Slider>(baseline).onChanged!(20);
+    await tester.pumpAndSettle();
+    expect(find.text('Di solito: 20 unità/giorno'), findsOneWidget);
+    expect(find.text('Obiettivo finale: 10,0 unità/giorno'), findsOneWidget);
+
+    await tester.tap(find.text('Imposta piano'));
+    await _settleAsync(tester);
+    final plan = provider.reductionPlanForProduct('p1')!;
+    expect(plan.startAverage, 20);
+    expect(plan.targetPerDay, 10);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
+
+  test('un piano nato senza giorni completi si può correggere', () async {
+    ReductionPlan plan(DateTime start) => ReductionPlan(
+          productId: 'p1',
+          startAverage: 1,
+          targetPerDay: 0.5,
+          totalWeeks: 8,
+          startDate: start,
+        );
+    final entries = _entries(_daily(DateTime(2026, 12, 1), today, 20));
+
+    final firstDay = await _provider(
+      entries: entries,
+      plan: plan(DateTime(2026, 12, 1, 9)),
+    );
+    expect(firstDay.hasMeasuredPlanBaseline('p1'), isFalse);
+    await firstDay.setReductionPlan(
+      productId: 'p1',
+      startAverage: 20,
+      targetPerDay: 10,
+      totalWeeks: 8,
+    );
+    final corrected = firstDay.reductionPlanForProduct('p1')!;
+    expect(corrected.startAverage, 20);
+    expect(corrected.startDate, DateTime(2026, 12, 1, 9));
+    firstDay.dispose();
+
+    final measured = await _provider(
+      entries: entries,
+      plan: plan(DateTime(2026, 12, 8, 9)),
+    );
+    expect(measured.hasMeasuredPlanBaseline('p1'), isTrue);
+    measured.dispose();
   });
 }

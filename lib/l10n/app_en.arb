@@ -363,6 +363,8 @@
   "notUnlockedYet": "Not unlocked yet",
   "close": "Close",
   "average14Days": "Average over the last 14 days: {value} units/day",
+  "planBaselineHint": "There is no full day logged yet: tell us how much you usually use.",
+  "planBaselineValue": "Usually: {count} units/day",
   "finalGoalValue": "Final goal: {value} units/day",
   "planDuration": "Duration: {count} weeks",
   "planReductionSummary": "Reduction of {value} units/day over {weeks} weeks.",

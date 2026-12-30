@@ -849,6 +849,15 @@
       }
     }
   },
+  "planBaselineHint": "Non c'è ancora un giorno completo registrato: indica tu quanto ne usi di solito.",
+  "planBaselineValue": "Di solito: {count} unità/giorno",
+  "@planBaselineValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "finalGoalValue": "Obiettivo finale: {value} unità/giorno",
   "@finalGoalValue": {
     "placeholders": {

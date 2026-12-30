@@ -1322,6 +1322,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planBaselineHint =>
+      'There is no full day logged yet: tell us how much you usually use.';
+
+  @override
+  String planBaselineValue(int count) {
+    return 'Usually: $count units/day';
+  }
+
+  @override
   String finalGoalValue(String value) {
     return 'Final goal: $value units/day';
   }

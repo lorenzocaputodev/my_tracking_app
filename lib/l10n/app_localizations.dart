@@ -2276,6 +2276,18 @@ abstract class AppLocalizations {
   /// **'Media degli ultimi 14 giorni: {value} unità/giorno'**
   String average14Days(String value);
 
+  /// No description provided for @planBaselineHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è ancora un giorno completo registrato: indica tu quanto ne usi di solito.'**
+  String get planBaselineHint;
+
+  /// No description provided for @planBaselineValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Di solito: {count} unità/giorno'**
+  String planBaselineValue(int count);
+
   /// No description provided for @finalGoalValue.
   ///
   /// In it, this message translates to:

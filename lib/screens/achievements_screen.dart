@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -719,6 +721,13 @@ class _BadgeCard extends StatelessWidget {
 
 // --- Pannello del piano di riduzione ---
 
+double _suggestedBaseline(MyTrackingProvider provider, String productId) {
+  final limit =
+      provider.products.firstWhere((p) => p.id == productId).dailyLimit;
+  final today = provider.countOnDayForProduct(productId, appNow());
+  return math.max(limit > 0 ? limit : 10, today).toDouble();
+}
+
 void _showPlanSheet(
   BuildContext context,
   MyTrackingProvider provider,
@@ -729,11 +738,17 @@ void _showPlanSheet(
       provider.productNameById(productId) ?? context.l10n.product;
   final currentAverage = provider.recentDailyAverage(productId);
   final existingPlan = provider.reductionPlanForProduct(productId);
-  final baseline =
-      existingPlan?.startAverage ?? (currentAverage > 0 ? currentAverage : 1.0);
-  final maxSlider = (baseline * 1.1).clamp(1.0, 40.0);
+  final measuredBaseline = provider.hasMeasuredPlanBaseline(productId);
+  double baseline = existingPlan?.startAverage ??
+      (measuredBaseline
+          ? currentAverage
+          : _suggestedBaseline(provider, productId));
+  if (!measuredBaseline) baseline = baseline.roundToDouble().clamp(1.0, 100.0);
+  final maxBaseline = baseline > 60 ? 100.0 : 60.0;
+  double maxTarget() => (baseline * 1.1).clamp(1.0, 110.0);
   double target =
-      (existingPlan?.targetPerDay ?? currentAverage / 2).clamp(0.0, maxSlider);
+      (existingPlan?.targetPerDay ?? baseline / 2).clamp(0.0, maxTarget());
+  var targetChosen = existingPlan != null;
   int weeks = existingPlan?.totalWeeks ?? 8;
 
   showModalBottomSheet<void>(
@@ -753,140 +768,173 @@ void _showPlanSheet(
             color: context.colors.scaffold,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 32,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: context.colors.textFaint,
-                    borderRadius: BorderRadius.circular(2),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: context.colors.textFaint,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Text(
-                context.l10n.reductionPlanSection,
-                style: AppTextStyles.sectionLabel(context.accent),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                context.l10n.productLabel(productName),
-                style: const TextStyle(
-                  fontFamily: AppFonts.sans,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 22),
+                Text(
+                  context.l10n.reductionPlanSection,
+                  style: AppTextStyles.sectionLabel(context.accent),
                 ),
-              ),
-              Text(
-                context.l10n.average14Days(
-                  formatDecimal(currentAverage, decimals: 1),
-                ),
-                style: const TextStyle(
+                const SizedBox(height: 6),
+                Text(
+                  context.l10n.productLabel(productName),
+                  style: const TextStyle(
                     fontFamily: AppFonts.sans,
                     fontSize: 13,
-                    color: Colors.grey),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                context.l10n.finalGoalValue(formatDecimal(target, decimals: 1)),
-                style: const TextStyle(
-                  fontFamily: AppFonts.sans,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Slider(
-                value: target,
-                min: 0,
-                max: maxSlider,
-                divisions: (maxSlider * 2).round().clamp(2, 80),
-                activeColor: color,
-                inactiveColor: color.withValues(alpha: 0.15),
-                onChanged: (value) => setState(() => target = value),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                context.l10n.planDuration(weeks),
-                style: const TextStyle(
-                  fontFamily: AppFonts.sans,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                Text(
+                  measuredBaseline
+                      ? context.l10n.average14Days(
+                          formatDecimal(currentAverage, decimals: 1),
+                        )
+                      : context.l10n.planBaselineHint,
+                  style: const TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 13,
+                      color: Colors.grey),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Slider(
-                value: weeks.toDouble(),
-                min: 2,
-                max: 26,
-                divisions: 24,
-                activeColor: color,
-                inactiveColor: color.withValues(alpha: 0.15),
-                onChanged: (value) => setState(() => weeks = value.round()),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 24),
+                if (!measuredBaseline) ...[
+                  Text(
+                    context.l10n.planBaselineValue(baseline.round()),
+                    style: const TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Slider(
+                    value: baseline,
+                    min: 1,
+                    max: maxBaseline,
+                    divisions: maxBaseline.round() - 1,
+                    activeColor: color,
+                    inactiveColor: color.withValues(alpha: 0.15),
+                    onChanged: (value) => setState(() {
+                      baseline = value.roundToDouble();
+                      if (!targetChosen) target = baseline / 2;
+                      target = target.clamp(0.0, maxTarget());
+                    }),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Text(
+                  context.l10n.finalGoalValue(formatDecimal(target, decimals: 1)),
+                  style: const TextStyle(
+                    fontFamily: AppFonts.sans,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline_rounded, size: 16, color: color),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        context.l10n.planReductionSummary(
-                          formatDecimal(baseline - target, decimals: 1),
-                          weeks,
+                const SizedBox(height: 4),
+                Slider(
+                  value: target,
+                  min: 0,
+                  max: maxTarget(),
+                  divisions: (maxTarget() * 2).round().clamp(2, 220),
+                  activeColor: color,
+                  inactiveColor: color.withValues(alpha: 0.15),
+                  onChanged: (value) => setState(() {
+                    target = value;
+                    targetChosen = true;
+                  }),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  context.l10n.planDuration(weeks),
+                  style: const TextStyle(
+                    fontFamily: AppFonts.sans,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Slider(
+                  value: weeks.toDouble(),
+                  min: 2,
+                  max: 26,
+                  divisions: 24,
+                  activeColor: color,
+                  inactiveColor: color.withValues(alpha: 0.15),
+                  onChanged: (value) => setState(() => weeks = value.round()),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.info_outline_rounded, size: 16, color: color),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          context.l10n.planReductionSummary(
+                            formatDecimal(baseline - target, decimals: 1),
+                            weeks,
+                          ),
+                          style: TextStyle(
+                              fontFamily: AppFonts.sans,
+                              fontSize: 12,
+                              color: color),
                         ),
-                        style: TextStyle(
-                            fontFamily: AppFonts.sans,
-                            fontSize: 12,
-                            color: color),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await provider.setReductionPlan(
+                        productId: productId,
+                        startAverage: measuredBaseline ? null : baseline,
+                        targetPerDay: target,
+                        totalWeeks: weeks,
+                      );
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: context.colors.action,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: Text(
+                      existingPlan != null
+                          ? context.l10n.updatePlan
+                          : context.l10n.setPlan,
+                      style: TextStyle(
+                        fontFamily: AppFonts.sans,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: context.colors.onAction,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await provider.setReductionPlan(
-                      productId: productId,
-                      targetPerDay: target,
-                      totalWeeks: weeks,
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: context.colors.action,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(
-                    existingPlan != null
-                        ? context.l10n.updatePlan
-                        : context.l10n.setPlan,
-                    style: TextStyle(
-                      fontFamily: AppFonts.sans,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: context.colors.onAction,
-                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

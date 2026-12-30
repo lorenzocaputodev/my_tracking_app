@@ -823,8 +823,18 @@ class MyTrackingProvider extends ChangeNotifier {
 
   // --- Piano di riduzione ---
 
+  bool hasMeasuredPlanBaseline(String productId) {
+    final first = _firstDayForProduct(productId);
+    if (first == null) return false;
+    final plan = _reductionPlans[productId];
+    if (plan != null) return first.isBefore(dateOnly(plan.startDate));
+    return first.isBefore(dateOnly(appNow())) &&
+        recentDailyAverage(productId) > 0;
+  }
+
   Future<void> setReductionPlan({
     String? productId,
+    double? startAverage,
     required double targetPerDay,
     required int totalWeeks,
   }) =>
@@ -838,7 +848,8 @@ class MyTrackingProvider extends ChangeNotifier {
         final recentAverage = recentDailyAverage(boundProductId);
         _reductionPlans[boundProductId] = ReductionPlan(
           productId: boundProductId,
-          startAverage: existing?.startAverage ??
+          startAverage: startAverage ??
+              existing?.startAverage ??
               (recentAverage > 0 ? recentAverage : 1.0),
           targetPerDay: targetPerDay,
           totalWeeks: totalWeeks,
