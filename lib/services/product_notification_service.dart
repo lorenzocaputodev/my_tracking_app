@@ -222,6 +222,10 @@ class ProductNotificationService {
     }
   }
 
+  @visibleForTesting
+  static bool isDuplicateReminder(int nowMs, int lastShownMs) =>
+      (nowMs - lastShownMs).abs() <= _duplicateGuardMs;
+
   static Future<void> _handleGlobalReminderTask() async {
     final prefs = await SharedPreferences.getInstance();
     final settings = _loadGlobalReminderSettings(prefs);
@@ -239,7 +243,7 @@ class ProductNotificationService {
     }
     final lastShownMs = prefs.getInt(_globalReminderLastShownKey) ?? 0;
     try {
-      if (nowMs - lastShownMs > _duplicateGuardMs) {
+      if (!isDuplicateReminder(nowMs, lastShownMs)) {
         final texts = await _texts();
         await _plugin.show(
           _globalReminderNotificationId,

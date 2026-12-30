@@ -11,6 +11,7 @@ import 'package:my_tracking_app/models/pack_config.dart';
 import 'package:my_tracking_app/models/reduction_plan.dart';
 import 'package:my_tracking_app/providers/my_tracking_provider.dart';
 import 'package:my_tracking_app/screens/achievements_screen.dart';
+import 'package:my_tracking_app/services/product_notification_service.dart';
 import 'package:my_tracking_app/theme/app_theme.dart';
 import 'package:my_tracking_app/utils/app_clock.dart';
 import 'package:my_tracking_app/utils/calendar_days.dart';
@@ -348,6 +349,20 @@ void main() {
     await provider.setReductionPlan(targetPerDay: 5, totalWeeks: 8);
     expect(provider.reductionPlanForProduct('p1')!.targetPerDay, 3);
     provider.dispose();
+  });
+
+  // --- Promemoria ---
+
+  test('una data del telefono riportata indietro non zittisce i promemoria',
+      () {
+    final now = DateTime(2026, 12, 10, 8).millisecondsSinceEpoch;
+    const minute = 60 * 1000;
+    bool duplicate(int last) =>
+        ProductNotificationService.isDuplicateReminder(now, last);
+    expect(duplicate(0), isFalse);
+    expect(duplicate(now - minute), isTrue);
+    expect(duplicate(now - 3 * minute), isFalse);
+    expect(duplicate(now + 30 * 24 * 60 * minute), isFalse);
   });
 
   // --- Settimana a cavallo di due mesi ---
