@@ -10,6 +10,7 @@ import '../theme/app_text_styles.dart';
 import '../theme/theme_context.dart';
 import '../utils/app_clock.dart';
 import '../utils/app_formatters.dart';
+import '../utils/calendar_days.dart';
 import '../utils/history_grouping.dart';
 import 'entry_time_sheet.dart';
 import 'pill_selector.dart';
@@ -21,13 +22,20 @@ import '../l10n/l10n.dart';
 String _capitalized(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
-String _weekLabel(HistoryPeriod p, DateTimeRange? range, String locale) {
+DateTimeRange _visibleDays(HistoryPeriod p, List<DateTimeRange?> limits) {
   var first = p.start;
-  var last = DateTime(p.end.year, p.end.month, p.end.day - 1);
-  if (range != null) {
-    if (range.start.isAfter(first)) first = range.start;
-    if (range.end.isBefore(last)) last = range.end;
+  var last = addDays(p.end, -1);
+  for (final limit in limits) {
+    if (limit == null) continue;
+    if (limit.start.isAfter(first)) first = limit.start;
+    if (limit.end.isBefore(last)) last = limit.end;
   }
+  return DateTimeRange(start: first, end: last);
+}
+
+String _weekLabel(DateTimeRange days, String locale) {
+  final first = days.start;
+  final last = days.end;
   final dayMonth = DateFormat.MMMd(locale);
   if (first.year == last.year &&
       first.month == last.month &&
@@ -72,7 +80,7 @@ class HistoryPeriodList extends StatefulWidget {
 
 class _HistoryPeriodListState extends State<HistoryPeriodList> {
   late HistoryGrouping _grouping = widget.provider.historyGrouping;
-  HistoryPeriod? _drill;
+  DateTimeRange? _drill;
   String? _drillLabel;
   final Set<DateTime> _openDays = {};
 
@@ -99,10 +107,10 @@ class _HistoryPeriodListState extends State<HistoryPeriodList> {
     widget.provider.setHistoryGrouping(g);
   }
 
-  void _drillInto(HistoryPeriod p, HistoryGrouping next, String label) =>
+  void _drillInto(DateTimeRange days, HistoryGrouping next, String label) =>
       setState(() {
         _grouping = next;
-        _drill = p;
+        _drill = days;
         _drillLabel = label;
       });
 
@@ -111,9 +119,10 @@ class _HistoryPeriodListState extends State<HistoryPeriodList> {
     final drill = _drill;
     final entries = drill == null
         ? widget.entries
-        : widget.entries
-            .where((e) => drill.contains(e.timestamp.toLocal()))
-            .toList();
+        : widget.entries.where((e) {
+            final day = dateOnly(e.timestamp);
+            return !day.isBefore(drill.start) && !day.isAfter(drill.end);
+          }).toList();
     final periods = groupHistory(entries, _grouping);
     final range = widget.range;
     final l10n = context.l10n;
@@ -150,7 +159,7 @@ class _HistoryPeriodListState extends State<HistoryPeriodList> {
                 '${l10n.averagePerDay(formatDecimal(avg, decimals: 1))}',
             trailing: delta == null ? null : _Delta(delta),
             onTap: () => _drillInto(
-              p,
+              _visibleDays(p, [range]),
               HistoryGrouping.weeks,
               _monthLabel(p.start, locale),
             ),
@@ -158,14 +167,16 @@ class _HistoryPeriodListState extends State<HistoryPeriodList> {
         }
       case HistoryGrouping.weeks:
         for (final p in periods) {
+          final days = _visibleDays(p, [range, drill]);
+          final label = _weekLabel(days, locale);
           rows.add(_SummaryRow(
-            title: _weekLabel(p, range, locale),
+            title: label,
             subtitle: '${units(p.count)} · ${formatMoney(p.cost)}',
             trailing: _MiniWeek(perDay: p.perWeekday),
             onTap: () => _drillInto(
-              p,
+              days,
               HistoryGrouping.days,
-              l10n.weekOf(_weekLabel(p, range, locale)),
+              l10n.weekOf(label),
             ),
           ));
         }

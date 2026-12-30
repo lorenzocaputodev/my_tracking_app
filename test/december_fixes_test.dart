@@ -307,4 +307,36 @@ void main() {
     expect(provider.projectedMonthlyCost(productId: 'p1'), closeTo(93, 1e-6));
     provider.dispose();
   });
+
+  // --- Settimana a cavallo di due mesi ---
+
+  testWidgets('dentro un mese la settimana mostra solo i giorni del mese', (
+    tester,
+  ) async {
+    final provider = (await tester.runAsync(
+      () => _provider(
+        entries: _entries(
+          _daily(DateTime(2026, 9, 28), DateTime(2026, 10, 11), 10),
+        ),
+      ),
+    ))!;
+    await _pump(
+      tester,
+      provider,
+      HistoryPeriodList(entries: provider.visibleEntries, provider: provider),
+    );
+    await tester.tap(find.text('Mesi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ottobre 2026'));
+    await tester.pumpAndSettle();
+
+    final week = find.text('1 – 4 ott');
+    expect(week, findsOneWidget);
+    await tester.tap(week);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('10 unità'), findsNWidgets(4));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
 }
