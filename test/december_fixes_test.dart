@@ -269,4 +269,42 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     provider.dispose();
   });
+
+  // --- Oggi non è un giorno intero ---
+
+  test('al mattino un consumo fisso non risulta in calo', () async {
+    final provider = await _provider(
+      entries: _entries(
+        _daily(DateTime(2026, 11, 1), DateTime(2026, 12, 9), 14),
+      ),
+    );
+    expect(provider.weeklyTrend(productId: 'p1').deltaPercent, 0);
+    provider.dispose();
+  });
+
+  test('il giorno migliore non è oggi, appena iniziato', () async {
+    final provider = await _provider(
+      entries: _entries({
+        DateTime(2026, 12, 8): 5,
+        DateTime(2026, 12, 9): 7,
+        today: 1,
+      }),
+    );
+    final best = provider.bestDayForEntries(provider.visibleEntries);
+    expect(best?.key, DateTime(2026, 12, 8));
+    expect(best?.value, 5);
+    provider.dispose();
+  });
+
+  test('la proiezione del mese usa i giorni completi', () async {
+    final provider = await _provider(
+      entries: _entries({
+        ..._daily(DateTime(2026, 12, 1), DateTime(2026, 12, 9), 10),
+        today: 1,
+      }),
+    );
+    expect(provider.projectedMonthlyUnits(productId: 'p1'), 310);
+    expect(provider.projectedMonthlyCost(productId: 'p1'), closeTo(93, 1e-6));
+    provider.dispose();
+  });
 }

@@ -117,8 +117,16 @@ void main() {
       ...oneDay,
       _entry('c', _now.subtract(const Duration(days: 1))),
     ];
-    expect(provider.bestDayForEntries(twoDays)?.value, 1);
+    expect(provider.bestDayForEntries(twoDays), isNull);
     expect(provider.worstDayForEntries(twoDays)?.value, 2);
+
+    final threeDays = [
+      ...twoDays,
+      for (var i = 0; i < 3; i++)
+        _entry('d$i', _now.subtract(const Duration(days: 2))),
+    ];
+    expect(provider.bestDayForEntries(threeDays)?.value, 1);
+    expect(provider.worstDayForEntries(threeDays)?.value, 3);
     provider.dispose();
   });
 }

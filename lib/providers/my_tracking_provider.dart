@@ -1125,13 +1125,13 @@ class MyTrackingProvider extends ChangeNotifier {
     final today = dateOnly(appNow());
     final currentAverage = averageDailyCountForRange(
       productId: productId,
-      start: addDays(today, -6),
-      end: today,
+      start: addDays(today, -7),
+      end: addDays(today, -1),
     );
     final previousAverage = averageDailyCountForRange(
       productId: productId,
-      start: addDays(today, -13),
-      end: addDays(today, -7),
+      start: addDays(today, -14),
+      end: addDays(today, -8),
     );
     return WeeklyTrend(
       currentAverage: currentAverage,
@@ -1140,58 +1140,43 @@ class MyTrackingProvider extends ChangeNotifier {
   }
 
   double projectedMonthlyCost({String? productId}) {
-    final now = appNow();
-    final monthStart = DateTime(now.year, now.month, 1);
-    final entries = entriesForRange(
-      productId: productId,
-      start: monthStart,
-      end: now,
-    );
-    final elapsedDays = _trackedDaysThisMonth(productId, monthStart, now);
-    if (elapsedDays <= 0 || entries.isEmpty) return 0;
-    final costSoFar = entries.fold<double>(
+    final month = _monthSoFar(productId);
+    if (month.days == 0) return 0;
+    final cost = month.entries.fold<double>(
       0.0,
       (sum, entry) => sum + entry.costDeducted,
     );
-    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-    return (costSoFar / elapsedDays) * daysInMonth;
-  }
-
-  int _trackedDaysThisMonth(
-    String? productId,
-    DateTime monthStart,
-    DateTime now,
-  ) {
-    final source =
-        productId == null ? visibleEntries : entriesForProduct(productId);
-    if (source.isEmpty) return 0;
-    var first = dateOnly(source.first.timestamp);
-    for (final entry in source.skip(1)) {
-      final day = dateOnly(entry.timestamp);
-      if (day.isBefore(first)) first = day;
-    }
-    final start = first.isAfter(monthStart) ? first : monthStart;
-    final today = dateOnly(now);
-    if (today.isBefore(start)) return 0;
-    var days = 1;
-    for (var day = start; day.isBefore(today); day = addDays(day, 1)) {
-      days++;
-    }
-    return days;
+    return cost / month.days * month.daysInMonth;
   }
 
   int projectedMonthlyUnits({String? productId}) {
+    final month = _monthSoFar(productId);
+    if (month.days == 0) return 0;
+    return (month.entries.length / month.days * month.daysInMonth).round();
+  }
+
+  ({List<SmokeEntry> entries, int days, int daysInMonth}) _monthSoFar(
+    String? productId,
+  ) {
     final now = appNow();
     final monthStart = DateTime(now.year, now.month, 1);
-    final entries = entriesForRange(
+    final today = dateOnly(now);
+    final yesterday = addDays(today, -1);
+    final fullDays = trackedDaysInRange(
       productId: productId,
       start: monthStart,
-      end: now,
+      end: yesterday,
     );
-    final elapsedDays = _trackedDaysThisMonth(productId, monthStart, now);
-    if (elapsedDays <= 0 || entries.isEmpty) return 0;
-    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-    return ((entries.length / elapsedDays) * daysInMonth).round();
+    final onlyToday = fullDays == 0;
+    return (
+      entries: entriesForRange(
+        productId: productId,
+        start: onlyToday ? today : monthStart,
+        end: onlyToday ? today : yesterday,
+      ),
+      days: onlyToday ? 1 : fullDays,
+      daysInMonth: DateTime(now.year, now.month + 1, 0).day,
+    );
   }
 
   int? peakHourForEntries(List<SmokeEntry> entries) {
@@ -1218,7 +1203,7 @@ class MyTrackingProvider extends ChangeNotifier {
   }
 
   MapEntry<DateTime, int>? bestDayForEntries(List<SmokeEntry> entries) {
-    final counts = _countsPerDay(entries);
+    final counts = _countsPerDay(entries)..remove(dateOnly(appNow()));
     if (counts.length < 2) return null;
     return counts.entries.reduce((a, b) => a.value <= b.value ? a : b);
   }
