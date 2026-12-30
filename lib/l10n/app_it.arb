@@ -130,7 +130,7 @@
   "backupExportFailed": "Esportazione CSV non riuscita.",
   "browserOpenFailed": "Non riesco ad aprire il browser.",
   "clearHistoryTitle": "Cancella tutto?",
-  "clearHistoryBody": "Questa azione elimina permanentemente tutta la cronologia registrata finora.",
+  "clearHistoryBody": "Questa azione elimina per sempre tutta la cronologia registrata finora e i piani di riduzione, che si basano su quei dati.",
   "cancel": "Annulla",
   "delete": "Elimina",
   "stockCount": "{remaining}/{total} in scorta",

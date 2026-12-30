@@ -239,7 +239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearHistoryBody =>
-      'This permanently deletes all the history logged so far.';
+      'This permanently deletes all the history logged so far, along with the reduction plans based on it.';
 
   @override
   String get cancel => 'Cancel';

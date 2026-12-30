@@ -240,7 +240,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clearHistoryBody =>
-      'Questa azione elimina permanentemente tutta la cronologia registrata finora.';
+      'Questa azione elimina per sempre tutta la cronologia registrata finora e i piani di riduzione, che si basano su quei dati.';
 
   @override
   String get cancel => 'Annulla';

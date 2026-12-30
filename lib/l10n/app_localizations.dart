@@ -509,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearHistoryBody.
   ///
   /// In it, this message translates to:
-  /// **'Questa azione elimina permanentemente tutta la cronologia registrata finora.'**
+  /// **'Questa azione elimina per sempre tutta la cronologia registrata finora e i piani di riduzione, che si basano su quei dati.'**
   String get clearHistoryBody;
 
   /// No description provided for @cancel.

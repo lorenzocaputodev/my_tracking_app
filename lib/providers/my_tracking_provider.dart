@@ -814,7 +814,10 @@ class MyTrackingProvider extends ChangeNotifier {
 
   Future<void> clearHistory() => _serialized(() async {
         _entries.clear();
+        _reductionPlans.clear();
         notifyListeners();
+        final prefs = await SharedPreferences.getInstance();
+        await _persistReductionPlansOnly(prefs);
         await _persist();
       });
 

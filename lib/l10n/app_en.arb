@@ -68,7 +68,7 @@
   "backupExportFailed": "CSV export failed.",
   "browserOpenFailed": "Unable to open the browser.",
   "clearHistoryTitle": "Delete everything?",
-  "clearHistoryBody": "This permanently deletes all the history logged so far.",
+  "clearHistoryBody": "This permanently deletes all the history logged so far, along with the reduction plans based on it.",
   "cancel": "Cancel",
   "delete": "Delete",
   "stockCount": "{remaining}/{total} in stock",
