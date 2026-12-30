@@ -1697,7 +1697,7 @@ abstract class AppLocalizations {
   /// No description provided for @minutesPresetLabel.
   ///
   /// In it, this message translates to:
-  /// **'{name} — {estimate}'**
+  /// **'{name}: {estimate}'**
   String minutesPresetLabel(String name, String estimate);
 
   /// No description provided for @presetCigarette.

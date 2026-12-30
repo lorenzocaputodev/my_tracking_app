@@ -962,7 +962,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String minutesPresetLabel(String name, String estimate) {
-    return '$name — $estimate';
+    return '$name: $estimate';
   }
 
   @override

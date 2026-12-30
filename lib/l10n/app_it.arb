@@ -625,7 +625,7 @@
       }
     }
   },
-  "minutesPresetLabel": "{name} — {estimate}",
+  "minutesPresetLabel": "{name}: {estimate}",
   "@minutesPresetLabel": {
     "placeholders": {
       "name": {

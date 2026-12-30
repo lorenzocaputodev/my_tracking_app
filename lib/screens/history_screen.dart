@@ -992,13 +992,13 @@ class _HourHeatmap extends StatelessWidget {
           (countsByProduct[entry.productId] ?? 0) + 1;
     }
     if (countsByProduct.isEmpty) {
-      return '${hour.toString().padLeft(2, '0')}:00 \u2014 0';
+      return '${hour.toString().padLeft(2, '0')}:00 - 0';
     }
     final parts = countsByProduct.entries.map((item) {
       final name = productNameById(item.key) ?? item.key;
       return '$name \u00D7${item.value}';
     }).toList();
-    return '${hour.toString().padLeft(2, '0')}:00 \u2014 ${parts.join(', ')}';
+    return '${hour.toString().padLeft(2, '0')}:00 - ${parts.join(', ')}';
   }
 
   @override

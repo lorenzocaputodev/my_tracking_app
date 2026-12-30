@@ -266,7 +266,7 @@
   "noEstimate": "No estimate",
   "noEstimateSubtitle": "Doesn't count life lost",
   "minutesEstimate": "{count} min (estimate)",
-  "minutesPresetLabel": "{name} — {estimate}",
+  "minutesPresetLabel": "{name}: {estimate}",
   "presetCigarette": "Cigarette",
   "presetEcigarette": "E-cigarette",
   "presetHeatedTobacco": "Heated tobacco device",
