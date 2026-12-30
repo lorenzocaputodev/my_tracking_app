@@ -204,4 +204,23 @@ void main() {
     expect(measured.hasMeasuredPlanBaseline('p1'), isTrue);
     measured.dispose();
   });
+
+  // --- Da senza scorta a con scorta ---
+
+  test('attivando la scorta la confezione parte piena', () async {
+    final provider = await _provider(product: _product(tracksInventory: false));
+    await provider.updateProductConfig(
+      const PackConfig(
+        name: 'Sigarette',
+        totalCost: 6,
+        pieces: 30,
+        minutesLost: 11,
+        dailyLimit: 0,
+        tracksInventory: true,
+      ),
+      productId: 'p1',
+    );
+    expect(provider.packRemaining, 30);
+    provider.dispose();
+  });
 }

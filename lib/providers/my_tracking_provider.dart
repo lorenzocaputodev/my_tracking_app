@@ -568,10 +568,7 @@ class MyTrackingProvider extends ChangeNotifier {
         if (next.tracksInventory && next.packRemaining > next.pieces) {
           next = next.copyWith(packRemaining: next.pieces);
         }
-        if (!cur.tracksInventory &&
-            next.tracksInventory &&
-            next.packRemaining <= 0 &&
-            next.pieces > 0) {
+        if (!cur.tracksInventory && next.tracksInventory && next.pieces > 0) {
           next = next.copyWith(packRemaining: next.pieces);
         }
         _products = List<TrackedProduct>.from(_products)..[idx] = next;
