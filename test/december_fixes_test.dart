@@ -139,7 +139,7 @@ void main() {
 
   // --- Media di partenza del piano ---
 
-  testWidgets('il primo giorno la media di partenza la sceglie chi usa l app', (
+  testWidgets('il primo giorno la media di partenza la sceglie chi usa l\'app', (
     tester,
   ) async {
     final provider = (await tester.runAsync(
@@ -311,7 +311,7 @@ void main() {
 
   // --- Obiettivo del piano ---
 
-  testWidgets('con un uso basso l obiettivo non supera la media', (
+  testWidgets('con un uso basso l\'obiettivo non supera la media', (
     tester,
   ) async {
     final provider = (await tester.runAsync(

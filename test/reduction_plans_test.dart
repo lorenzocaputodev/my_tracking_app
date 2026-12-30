@@ -68,11 +68,13 @@ void main() {
 
       await provider.setReductionPlan(
         productId: 'p1',
+        startAverage: 15,
         targetPerDay: 3,
         totalWeeks: 6,
       );
       await provider.setReductionPlan(
         productId: 'p2',
+        startAverage: 15,
         targetPerDay: 9,
         totalWeeks: 12,
       );
